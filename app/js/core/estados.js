@@ -32,7 +32,7 @@ export function percentualDaRecuperacao({ acertos, total, faixa, pct }) {
 export function diasComSucesso(revisoes, cfg) {
   const dias = new Set();
   for (const r of revisoes || []) {
-    if (r.modo === 'pos_teoria') continue;
+    if (r.modo === 'pos_teoria' || r.semNota) continue;
     if (r.pct != null && r.pct >= cfg.consolidacao.sucessoPct) dias.add(r.dia || diaSP(r.em));
   }
   return [...dias].sort();
@@ -168,6 +168,29 @@ export function concluirTeoria(tema, { recuperacao = null, marcarEstudado = fals
     if (!novo.venceEm) novo = { ...novo, venceEm: somarDias(hoje, 1), intervaloDias: 1 };
   }
   return { tema: novo, nota };
+}
+
+/**
+ * Poucas questões de um tema em um treino: guarda a contagem (vale para o acerto nas últimas N questões),
+ * mas não gera nota FSRS nem conta como dia de recuperação bem-sucedida.
+ */
+export function registrarContagem(tema, { acertos, total, sessaoId = null }, agora, cfg, opcoes = {}) {
+  const instante = paraData(agora);
+  const dia = opcoes.hoje || diaSP(instante);
+  const revisao = {
+    em: instante.toISOString(), dia, modo: 'questoes', semNota: true,
+    pct: Math.round((acertos / total) * 1000) / 10, acertos, total, faixa: null, nota: null, sessaoId,
+  };
+  let novo = iniciarEstudo({ ...tema, revisoes: [...(tema.revisoes || []), revisao] }, instante);
+  const avaliacao = avaliarConsolidacao(novo, cfg, opcoes.tentativas || []);
+  if (novo.estado === 'consolidado') {
+    if (avaliacao.acerto.suficiente && avaliacao.acerto.pct < cfg.consolidacao.acertoMinimo) {
+      novo = comEstado(novo, 'em_revisao', instante, { motivo: 'desempenho caiu' });
+    }
+  } else if (avaliacao.ok && novo.estado === 'em_revisao') {
+    novo = comEstado(novo, 'consolidado', instante, { motivo: 'recuperação bem-sucedida em dias diferentes e acerto mínimo' });
+  }
+  return { tema: novo, avaliacao };
 }
 
 /** Mudança manual de estado: sempre registrada como manual. */

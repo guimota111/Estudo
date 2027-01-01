@@ -6,8 +6,10 @@ import { agrupar, planejadoRealizado, proporcaoRecuperacao, metaDeRecuperacao, c
 import { cargaDeRevisoes } from '../core/plano.js';
 import { ESTADOS, ROTULO_ESTADO } from '../core/estados.js';
 import { somarDias, dataBR, duracaoBR, inicioDaSemana, mesDe, nomeMes, diaSP, horaSP, nomeDia } from '../core/tempo.js';
+import { agruparAcerto, calibracao, indicadorDePreparo, primeiras } from '../core/acerto.js';
+import { ORIGENS, ROTULO_ORIGEM, ROTULO_CONFIANCA, ROTULO_MOTIVO } from '../core/questoes.js';
 
-const ui = { periodo: 30 };
+const ui = { periodo: 30, origem: 'prova_real' };
 const horas = (min) => `${numeroBR(min / 60, Number.isInteger(min / 60) ? 0 : 1)}h`;
 // Topo do eixo em horas pares (ou 1h), para a linha do meio cair em hora cheia ou meia hora.
 const topoEmHoras = (min) => { const hs = Math.ceil(min / 60); return (hs > 1 && hs % 2 ? hs + 1 : hs) * 60; };
@@ -149,6 +151,75 @@ export function render(app) {
       h('p', { class: 'suave pequeno' }, 'Conta as revisões já agendadas; as vencidas aparecem em hoje. Cada revisão feita gera outra mais adiante, então a carga real tende a ser maior.')));
   }
 
-  partes.push(vazio('Acerto em questões', 'As estatísticas de acerto por disciplina, tema, banca, origem e confiança chegam com o banco de questões, na Fase 2. Questões de IA e de provas reais ficam sempre separadas.'));
+  partes.push(secaoAcerto(app, d, de, ate));
+  return h('div', { class: 'pilha' }, partes);
+}
+
+/** Taxa com o número de questões; abaixo do mínimo, "poucos dados". */
+function celulaTaxa(g) {
+  if (!g.respondidas) return 'sem respostas';
+  return g.poucosDados ? `poucos dados (${g.respondidas})` : `${Math.round(g.taxa * 100)}%`;
+}
+const saldo = (g) => (g.poucosDados || g.liquido == null ? '' : numeroBR(g.liquido, 2));
+
+function secaoAcerto(app, d, de, ate) {
+  const tentativas = app.store.tentativas();
+  const base = { origem: ui.origem, cfg: d.cfg, temaPorId: d.temaPorId, de, ate };
+  const [geral] = agruparAcerto(tentativas, { ...base, por: 'geral' });
+  const porOrigem = ORIGENS.map((o) => [o, primeiras(tentativas).filter((t) => t.origem === o && t.dia >= de && t.dia <= ate).length]);
+  const cab = h('div', { class: 'pilha-curta' },
+    h('h2', null, 'Acerto em questões'),
+    h('p', { class: 'suave pequeno' }, `Só a primeira tentativa de cada questão em um treino conta. Cada origem é mostrada sozinha: acerto em questões de IA nunca entra na conta das provas reais. Abaixo de ${d.cfg.poucosDados} questões respondidas, o app não mostra porcentagem.`),
+    segmentado(ORIGENS.map((o) => ({ valor: o, rotulo: `${ROTULO_ORIGEM[o]} (${porOrigem.find(([x]) => x === o)[1]})` })), ui.origem, (v) => { ui.origem = v; app.redesenhar(); }, 'Origem das questões'));
+  if (!geral) {
+    return h('section', { class: 'cartao pilha' }, cab,
+      vazio('Sem tentativas neste período', `Nenhuma questão de origem "${ROTULO_ORIGEM[ui.origem]}" respondida entre ${dataBR(de)} e ${dataBR(ate)}.`, h('a', { class: 'botao', href: '#questoes' }, 'Abrir Questões')));
+  }
+  const nome = { disciplina: (c) => (c === 'sem_tema' ? 'Sem tema' : d.discPorId.get(c)?.nome || 'Disciplina removida'), tema: (c) => (c === 'sem_tema' ? 'Sem tema' : d.temaPorId.get(c)?.titulo || 'Tema removido'), banca: (c) => (c === 'sem_banca' ? 'Sem banca' : c) };
+  const tabelaPor = (por, titulo, limite = 0) => {
+    let linhas = agruparAcerto(tentativas, { ...base, por }).sort((a, b) => b.total - a.total);
+    const total = linhas.length;
+    if (limite) linhas = linhas.slice(0, limite);
+    return h('section', { class: 'cartao' }, h('h2', null, titulo),
+      tabela([{ t: titulo.replace('Por ', '').replace(/^./, (c) => c.toUpperCase()) }, { t: 'Questões', n: 1 }, { t: 'Acerto', n: 1 }, { t: 'Brancos', n: 1 }, { t: 'Saldo', n: 1 }],
+        linhas.map((g) => [nome[por](g.chave), String(g.total), celulaTaxa(g), String(g.brancos), saldo(g)])),
+      limite && total > limite ? h('p', { class: 'suave pequeno' }, `Mostrando os ${limite} com mais questões, de ${total}.`) : null);
+  };
+  const cal = calibracao(tentativas, base);
+  const motivos = agruparAcerto(tentativas, { ...base, por: 'motivo' }).sort((a, b) => b.erros - a.erros);
+  const totalErros = motivos.reduce((s, g) => s + g.erros, 0);
+  const partes = [h('section', { class: 'cartao pilha' }, cab,
+    h('div', { class: 'resumo-dia' },
+      medida('Acerto', geral.poucosDados ? 'Poucos dados' : `${Math.round(geral.taxa * 100)}%`, `${geral.acertos} acertos em ${geral.respondidas} respondidas`),
+      medida('Questões', String(geral.total), `${geral.erros} erros · ${geral.brancos} em branco`),
+      medida('Saldo por questão', geral.poucosDados ? 'Poucos dados' : numeroBR(geral.liquido, 2), 'acertos menos erros com desconto, dividido pelo total')))];
+
+  if (ui.origem === 'prova_real') {
+    const ind = indicadorDePreparo(tentativas, { disciplinas: d.disciplinas, temaPorId: d.temaPorId, cfg: d.cfg, de, ate });
+    const faltam = ind.semDados.map((id) => d.discPorId.get(id)?.nome).filter(Boolean);
+    partes.push(h('section', { class: 'cartao pilha-curta' },
+      h('h2', null, 'Indicador de preparo'),
+      ind.nota == null
+        ? h('p', null, `Ainda não há ${d.cfg.poucosDados} questões de prova real respondidas em nenhuma disciplina.`)
+        : h('div', { class: 'resumo-dia' },
+          medida(ind.completa ? 'Nota líquida estimada' : 'Nota líquida parcial', `${numeroBR(ind.nota, 1)} pontos`, ind.completa ? `de ${d.cfg.prova.pontosTotal}; mínimo para não ser eliminado: ${d.cfg.prova.minimoObjetiva}` : `em ${numeroBR(ind.pontosCobertos, 1)} dos ${d.cfg.prova.pontosTotal} pontos da prova`),
+          medida('Base', `${ind.questoes} questões`, 'só de provas reais, primeira tentativa')),
+      faltam.length ? h('p', { class: 'pequeno' }, `Sem dados suficientes em: ${faltam.join(', ')}. Essas disciplinas ficam fora da conta.`) : null,
+      h('p', { class: 'suave pequeno' }, 'É uma estimativa, não uma previsão: soma, por disciplina, o saldo por questão multiplicado pelo peso da disciplina. Depende de as questões respondidas representarem a prova e muda com poucos treinos.')));
+  }
+  partes.push(h('div', { class: 'grade-larga' },
+    tabelaPor('disciplina', 'Por disciplina'),
+    h('section', { class: 'cartao' }, h('h2', null, 'Por confiança'),
+      tabela([{ t: 'Confiança' }, { t: 'Respondidas', n: 1 }, { t: 'Acerto', n: 1 }, { t: 'Na prova' }],
+        cal.map((g) => [ROTULO_CONFIANCA[g.chave], String(g.respondidas), celulaTaxa(g), g.conselho || (g.limiar > 0 ? 'poucos dados' : 'erro não desconta')])),
+      h('p', { class: 'suave pequeno' }, cal[0].limiar > 0
+        ? `Com o desconto atual, responder compensa acima de ${Math.round(cal[0].limiar * 100)}% de acerto. A confiança serve para decidir quando deixar em branco; ela não mede memória.`
+        : 'Sem desconto por erro, responder sempre compensa.')),
+    tabelaPor('tema', 'Por tema', 20),
+    tabelaPor('banca', 'Por banca'),
+    h('section', { class: 'cartao' }, h('h2', null, 'Motivo dos erros'),
+      totalErros ? tabela([{ t: 'Motivo' }, { t: 'Erros', n: 1 }, { t: 'Parte', n: 1 }],
+        motivos.map((g) => [g.chave === 'sem_registro' ? 'Sem registro' : ROTULO_MOTIVO[g.chave] || g.chave, String(g.erros), `${Math.round((g.erros / totalErros) * 100)}%`]))
+        : h('p', { class: 'suave' }, 'Nenhum erro registrado neste período.'))));
   return h('div', { class: 'pilha' }, partes);
 }

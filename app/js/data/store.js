@@ -4,7 +4,7 @@
 import { configEfetiva, ESQUEMA } from '../core/config.js';
 import { situacaoDoEsquema } from '../core/migracoes.js';
 import { diaSP, mesDe, somarMeses } from '../core/tempo.js';
-import { COLECOES_FIXAS, colecaoDoMes } from './repositorio.js';
+import { COLECOES_FIXAS, colecaoDoMes, colecaoDeTentativas, colecaoDeQuestoes } from './repositorio.js';
 
 const TEMPO_LIMITE_MS = 10_000;
 
@@ -18,13 +18,15 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     erroAoSalvar: null,
     colecoes: Object.fromEntries(COLECOES_FIXAS.map((c) => [c, {}])),
     sessoes: new Map(), // id → sessão, de todos os meses carregados
-    mesesCarregados: new Set(),
+    tentativasPorDia: new Map(), // dia → { dia, mes, itens: [...] }
+    questoes: new Map(), // id → questão, de todos os cadernos carregados
+    cadernosCarregados: new Set(),
+    questoesCarregadas: false,
     historicoCarregado: false,
   };
   const confirmadas = new Set();
   const ouvintes = new Set();
   const cancelar = [];
-  const mesesAssinados = new Set();
   const filas = new Map();
   let agendado = false;
 
@@ -34,13 +36,31 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     queueMicrotask(() => { agendado = false; for (const fn of ouvintes) fn(estado); });
   }
 
-  function assinarMes(mes) {
-    if (!adaptador || mesesAssinados.has(mes)) return;
-    mesesAssinados.add(mes);
-    cancelar.push(adaptador.assinar(colecaoDoMes(mes), ({ docs, confirmado }) => {
-      for (const [id, s] of estado.sessoes) if (s.mes === mes && !(id in docs)) estado.sessoes.delete(id);
-      for (const [id, s] of Object.entries(docs)) estado.sessoes.set(id, { ...s, id, mes });
-      if (confirmado) estado.mesesCarregados.add(mes);
+  // Famílias divididas por mês: os dois meses mais recentes ficam assinados; o resto é lido sob demanda.
+  const familias = {
+    sessoes: {
+      caminho: colecaoDoMes, assinados: new Set(), confirmados: new Set(),
+      receber(mes, docs) {
+        for (const [id, s] of estado.sessoes) if (s.mes === mes && !(id in docs)) estado.sessoes.delete(id);
+        for (const [id, s] of Object.entries(docs)) estado.sessoes.set(id, { ...s, id, mes });
+      },
+    },
+    tentativas: {
+      caminho: colecaoDeTentativas, assinados: new Set(), confirmados: new Set(),
+      receber(mes, docs) {
+        for (const [dia, d] of estado.tentativasPorDia) if (d.mes === mes && !(dia in docs)) estado.tentativasPorDia.delete(dia);
+        for (const [dia, d] of Object.entries(docs)) estado.tentativasPorDia.set(dia, { ...d, dia, mes });
+      },
+    },
+  };
+
+  function assinarMes(nome, mes) {
+    const f = familias[nome];
+    if (!adaptador || f.assinados.has(mes)) return;
+    f.assinados.add(mes);
+    cancelar.push(adaptador.assinar(f.caminho(mes), ({ docs, confirmado }) => {
+      f.receber(mes, docs);
+      if (confirmado) f.confirmados.add(mes);
       avisar();
     }, (e) => { estado.erro = e; avisar(); }));
   }
@@ -48,17 +68,43 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
   /** Meses antigos: lidos uma vez, em segundo plano (só as estatísticas precisam deles). */
   async function carregarHistorico() {
     if (!adaptador || estado.historicoCarregado) return;
-    const meses = Object.keys(estado.colecoes.sessoes).filter((m) => !mesesAssinados.has(m)).sort();
-    for (const mes of meses) {
-      if (estado.mesesCarregados.has(mes)) continue;
-      try {
-        const { docs, confirmado } = await adaptador.lerColecao(colecaoDoMes(mes));
-        for (const [id, s] of Object.entries(docs)) estado.sessoes.set(id, { ...s, id, mes });
-        if (confirmado) estado.mesesCarregados.add(mes);
-      } catch (e) { /* tenta de novo na próxima abertura das estatísticas */ }
+    let completo = true;
+    for (const [nome, f] of Object.entries(familias)) {
+      const meses = Object.keys(estado.colecoes[nome]).filter((m) => !f.assinados.has(m)).sort();
+      for (const mes of meses) {
+        if (f.confirmados.has(mes)) continue;
+        try {
+          const { docs, confirmado } = await adaptador.lerColecao(f.caminho(mes));
+          f.receber(mes, docs);
+          if (confirmado) f.confirmados.add(mes); else completo = false;
+        } catch (e) { completo = false; }
+      }
     }
-    estado.historicoCarregado = meses.every((m) => estado.mesesCarregados.has(m));
+    estado.historicoCarregado = completo;
     avisar();
+  }
+
+  /** Questões: cada caderno é lido uma vez por abertura da página; depois disso valem as gravações locais. */
+  let carregandoQuestoes = false;
+  async function carregarQuestoes() {
+    if (!adaptador || carregandoQuestoes) return;
+    carregandoQuestoes = true;
+    try {
+      let completo = true;
+      for (const id of Object.keys(estado.colecoes.cadernos).sort()) {
+        if (estado.cadernosCarregados.has(id)) continue;
+        try {
+          const { docs, confirmado } = await adaptador.lerColecao(colecaoDeQuestoes(id));
+          for (const [qid, q] of Object.entries(docs)) estado.questoes.set(qid, { ...q, id: qid, cadernoId: id });
+          if (confirmado) estado.cadernosCarregados.add(id); else completo = false;
+          avisar();
+        } catch (e) { completo = false; }
+      }
+      estado.questoesCarregadas = completo;
+    } finally {
+      carregandoQuestoes = false;
+      avisar();
+    }
   }
 
   function iniciar() {
@@ -73,12 +119,15 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
           estado.lento = false;
           clearTimeout(relogio);
         }
+        if (caminho === 'cadernos' && confirmado) carregarQuestoes();
         avisar();
       }, (e) => { estado.erro = e; clearTimeout(relogio); avisar(); }));
     }
     const mesAtual = mesDe(diaSP(agora()));
-    assinarMes(mesAtual);
-    assinarMes(somarMeses(mesAtual, -1));
+    for (const nome of Object.keys(familias)) {
+      assinarMes(nome, mesAtual);
+      assinarMes(nome, somarMeses(mesAtual, -1));
+    }
   }
 
   function exigirPronto() {
@@ -120,6 +169,13 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     return enfileirar(`${colecao}/${id}`, () => adaptador.apagar(colecao, id));
   }
 
+  async function garantirIndice(nome, id, doc) {
+    if (!estado.colecoes[nome][id]) {
+      estado.colecoes[nome] = { ...estado.colecoes[nome], [id]: doc };
+      await gravar(nome, id, doc);
+    }
+  }
+
   const lista = (colecao) => Object.entries(estado.colecoes[colecao] || {}).map(([id, d]) => ({ ...d, id }));
 
   const api = {
@@ -127,6 +183,7 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     adaptador,
     iniciar,
     carregarHistorico,
+    carregarQuestoes,
     aoMudar(fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); },
     encerrar() { for (const c of cancelar) try { c(); } catch (e) { /* já cancelado */ } },
 
@@ -136,11 +193,15 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     meta: () => estado.colecoes.config.meta || null,
     esquema: () => situacaoDoEsquema(estado.colecoes.config.meta),
     cronometro: () => estado.colecoes.config.cronometro || null,
+    treino: () => estado.colecoes.config.treino || null,
     editais: () => lista('editais'),
     disciplinas: () => lista('disciplinas'),
     temas: () => lista('temas'),
     agenda: () => lista('agenda'),
+    cadernos: () => lista('cadernos'),
     sessoes: () => [...estado.sessoes.values()],
+    questoes: () => [...estado.questoes.values()],
+    tentativas: () => [...estado.tentativasPorDia.values()].flatMap((d) => d.itens || []),
     podeGravar() { try { exigirPronto(); return true; } catch (e) { return false; } },
     motivoSemGravar() { try { exigirPronto(); return null; } catch (e) { return e.message; } },
 
@@ -166,15 +227,18 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     },
     salvarCronometro: (doc) => gravar('config', 'cronometro', doc),
     apagarCronometro: () => apagar('config', 'cronometro'),
+    salvarTreino: (doc) => gravar('config', 'treino', doc),
+    apagarTreino: () => apagar('config', 'treino'),
     salvarTema: (t) => gravar('temas', t.id, t),
     salvarDisciplina: (d) => gravar('disciplinas', d.id, d),
     salvarEdital: (e) => gravar('editais', e.id, e),
     salvarAgenda: (a) => gravar('agenda', a.id, a),
     apagarAgenda: (id) => apagar('agenda', id),
+
     async salvarSessao(sessao, mesAnterior = null) {
       exigirPronto();
-      if (!estado.colecoes.sessoes[sessao.mes]) await gravar('sessoes', sessao.mes, { mes: sessao.mes });
-      assinarMes(sessao.mes);
+      await garantirIndice('sessoes', sessao.mes, { mes: sessao.mes });
+      assinarMes('sessoes', sessao.mes);
       await gravar(colecaoDoMes(sessao.mes), sessao.id, sessao);
       if (mesAnterior && mesAnterior !== sessao.mes) await apagar(colecaoDoMes(mesAnterior), sessao.id);
       estado.sessoes.set(sessao.id, sessao);
@@ -183,6 +247,52 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     async apagarSessao(sessao) {
       await apagar(colecaoDoMes(sessao.mes), sessao.id);
       estado.sessoes.delete(sessao.id);
+      avisar();
+    },
+
+    /** Acrescenta tentativas aos documentos dos dias correspondentes (um documento por dia). */
+    async registrarTentativas(novas) {
+      exigirPronto();
+      const porDia = new Map();
+      for (const t of novas) porDia.set(t.dia, [...(porDia.get(t.dia) || []), t]);
+      for (const [dia, itens] of porDia) {
+        const mes = mesDe(dia);
+        await garantirIndice('tentativas', mes, { mes });
+        assinarMes('tentativas', mes);
+        const atual = estado.tentativasPorDia.get(dia) || { dia, mes, itens: [] };
+        const ids = new Set(itens.map((t) => t.id));
+        const doc = { dia, mes, itens: [...(atual.itens || []).filter((t) => !ids.has(t.id)), ...itens] };
+        estado.tentativasPorDia.set(dia, doc);
+        await gravar(colecaoDeTentativas(mes), dia, doc);
+      }
+      avisar();
+    },
+
+    async salvarCaderno(c) {
+      estado.cadernosCarregados.add(c.id);
+      estado.colecoes.cadernos = { ...estado.colecoes.cadernos, [c.id]: c };
+      await gravar('cadernos', c.id, c);
+    },
+    async salvarQuestao(q) {
+      exigirPronto();
+      if (!estado.colecoes.cadernos[q.cadernoId]) throw new Error('A questão aponta para um caderno que não existe.');
+      estado.questoes.set(q.id, q);
+      avisar();
+      await gravar(colecaoDeQuestoes(q.cadernoId), q.id, q);
+    },
+    async apagarQuestao(q) {
+      await apagar(colecaoDeQuestoes(q.cadernoId), q.id);
+      estado.questoes.delete(q.id);
+      avisar();
+    },
+    /** Apaga um caderno e todas as suas questões. As tentativas já registradas ficam nas estatísticas. */
+    async apagarCaderno(id) {
+      exigirPronto();
+      for (const q of [...estado.questoes.values()].filter((x) => x.cadernoId === id)) {
+        await apagar(colecaoDeQuestoes(id), q.id);
+        estado.questoes.delete(q.id);
+      }
+      await apagar('cadernos', id);
       avisar();
     },
   };

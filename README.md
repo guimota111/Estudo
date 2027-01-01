@@ -1,8 +1,8 @@
 # Estudos PCDF
 
 App pessoal de estudos para o concurso de Perito Médico-Legista da PCDF. É um artefato privado do Claude:
-a página fica em `app/`, sem etapa de build, e usa as capacidades `db` (dados), `downloads` (backup e CSV)
-e, nas próximas fases, `assets` e `sample`.
+a página fica em `app/`, sem etapa de build, e usa as capacidades `db` (dados), `downloads` (backup e CSV),
+`sample` (IA, só por clique) e `assets` (texto original das provas importadas).
 
 ## Estrutura
 
@@ -10,17 +10,21 @@ e, nas próximas fases, `assets` e `sample`.
 - `app/js/core/`: motor em funções puras, sem acesso a rede nem a relógio: fuso (`tempo.js`), teto de intervalo
   (`espacamento.js`), FSRS (`fsrs.js`), estados dos temas (`estados.js`), prioridade e plano do dia (`prioridade.js`,
   `plano.js`), pontuação (`pontuacao.js`), sessões e cronômetro (`sessao.js`), estatísticas (`stats.js`),
-  backup e migrações (`backup.js`, `migracoes.js`).
+  backup e migrações (`backup.js`, `migracoes.js`); na Fase 2, questões (`questoes.js`), treino (`treino.js`),
+  importação de provas (`importacao.js`) e estatísticas de acerto (`acerto.js`).
 - `app/js/data/`: adaptadores de armazenamento (banco do artefato ou memória) e o estado do app.
 - `app/js/ui/`: telas. Todo texto entra na página como texto, nunca como HTML.
-- `app/js/vendor/ts-fsrs.js`: cópia da biblioteca `ts-fsrs` 5.4.2 (`npm run vendor`).
+- `app/js/vendor/`: cópias de `ts-fsrs` 5.4.2 e de `pdf.js` 4.10.38, com o worker (`npm run vendor`).
 - `seed/edital-2014.json` e `.md`: árvore do Edital nº 01/2014, gerada por `npm run seed`. Só entra no banco depois de aprovada.
 - `tests/`: testes do motor. `scripts/fumaca.mjs`: teste da interface em navegador, com dados em memória.
 
 ## Dados
 
-Um documento por item. Coleções: `config` (`app`, `meta`, `cronometro`), `editais`, `disciplinas`, `temas`, `agenda`
-e as sessões em `sessoes/<AAAA-MM>/itens` (uma coleção por mês; `sessoes/<AAAA-MM>` é o índice dos meses).
+Um documento por item. Coleções: `config` (`app`, `meta`, `cronometro`, `treino`), `editais`, `disciplinas`, `temas`, `agenda`
+e três famílias de subcoleções, para nenhuma coleção crescer sem limite:
+`sessoes/<AAAA-MM>/itens` (uma sessão por documento), `tentativas/<AAAA-MM>/dias` (um documento por dia, com as
+tentativas do dia) e `cadernos/<id>/questoes` (uma questão por documento; cada prova importada é um caderno).
+A questão guarda também o próprio cartão FSRS e o resumo das tentativas.
 Cada tema guarda estado, histórico, recuperações e o cartão FSRS. Nada é gravado ao carregar a página.
 Mudança de esquema: aumentar `ESQUEMA` em `core/config.js` e acrescentar a migração em `core/migracoes.js`;
 o app pede backup e um clique antes de migrar.

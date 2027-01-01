@@ -27,8 +27,8 @@ export function contarDocumentos(colecoes) {
   let total = 0;
   for (const [nome, docs] of Object.entries(colecoes || {})) {
     const n = Object.keys(docs || {}).length;
-    // Sessões ficam em uma coleção por mês: somar todas em "sessoes".
-    const chave = nome.startsWith('sessoes/') ? 'sessoes' : nome;
+    // Subcoleções (sessões por mês, tentativas por mês, questões por caderno) somam na coleção-mãe.
+    const chave = nome.split('/')[0];
     porColecao[chave] = (porColecao[chave] || 0) + n;
     total += n;
   }

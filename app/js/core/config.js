@@ -65,6 +65,11 @@ export const PADRAO = Object.freeze({
     maxTemasNovosPorDia: 2,
   },
   poucosDados: 10,
+  treino: {
+    quantidadePadrao: 10,
+    espacoParaRefazer: 3, // questão errada volta depois de tantas outras (heurística)
+    minimoParaNotaDoTema: 3, // com menos questões do tema no treino, conta o acerto mas não gera nota FSRS do tema (heurística)
+  },
 });
 
 function ehObjeto(v) {

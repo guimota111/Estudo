@@ -11,6 +11,7 @@
     "seed": "node scripts/seed-edital.mjs"
   },
   "devDependencies": {
+    "pdfjs-dist": "^4.10.38",
     "ts-fsrs": "5.4.2"
   }
 }

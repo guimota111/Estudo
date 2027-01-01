@@ -7,6 +7,7 @@ import { planejarPeriodo, redistribuirFixados, minutosDisponiveis, cargaDeReviso
 import { tempoPorDia, ROTULO_TIPO, minutosDaSessaoPorDia } from '../core/stats.js';
 import { somarDias, inicioDaSemana, nomeDia, dataBR, duracaoBR, diffDias, mesDe, somarMeses, diasDoMes, nomeMes, diaDaSemana, maiuscula } from '../core/tempo.js';
 import { novoId } from '../core/sessao.js';
+import { questoesParaRefazer } from '../core/questoes.js';
 
 const ui = { modo: 'semana', inicio: null, mes: null };
 const HORIZONTE_SIMULADO = 42;
@@ -35,12 +36,17 @@ async function menuMover(app, d, item, diaAtual) {
 }
 
 function blocoPlanejado(app, d, item, dia) {
+  if (item.tipo === 'erros') {
+    return h('div', { class: 'bloco tipo-erros', title: item.motivo },
+      h('div', { class: 't' }, 'Questões para refazer'),
+      h('div', { class: 'm' }, h('span', { class: 'num' }, `${item.minutos} min · ${item.motivo}`)));
+  }
   return h('div', {
     class: ['bloco', `tipo-${item.tipo}`], draggable: 'true',
     ondragstart: (e) => { e.dataTransfer.setData('text/plain', JSON.stringify({ item, dia })); e.dataTransfer.effectAllowed = 'move'; },
     title: item.motivo,
   },
-  h('div', { class: 't' }, tituloDosTemas(item.temaIds, d, { max: 2 })),
+  h('div', { class: 't' }, item.tipo === 'erros' ? 'Questões para refazer' : tituloDosTemas(item.temaIds, d, { max: 2 })),
   h('div', { class: 'm' }, h('span', { class: 'num' }, `${ROTULO_TIPO[item.tipo] || item.tipo} · ${item.minutos} min${item.fixado ? ' · fixado' : ''}`),
     h('button', { type: 'button', onclick: () => menuMover(app, d, item, dia) }, 'mover')));
 }
@@ -150,7 +156,7 @@ export function render(app) {
   const primeiro = d.cfg.inicioSemana;
   if (!ui.inicio) ui.inicio = inicioDaSemana(d.hoje, primeiro);
   if (!ui.mes) ui.mes = mesDe(d.hoje);
-  const simulacao = planejarPeriodo({ hoje: d.hoje, dias: HORIZONTE_SIMULADO, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitosHoje: d.feitoHoje, agenda: d.agenda });
+  const simulacao = planejarPeriodo({ hoje: d.hoje, dias: HORIZONTE_SIMULADO, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitosHoje: d.feitoHoje, agenda: d.agenda, erros: questoesParaRefazer(d.questoes, d.hoje) });
   const semana = ui.modo === 'semana';
   const titulo = semana ? `${dataBR(ui.inicio)} a ${dataBR(somarDias(ui.inicio, 6), true)}` : nomeMes(ui.mes);
   const andar = (n) => { if (semana) ui.inicio = somarDias(ui.inicio, 7 * n); else ui.mes = somarMeses(ui.mes, n); app.redesenhar(); };

@@ -14,8 +14,12 @@ export function dados(app) {
   const disciplinas = st.disciplinas();
   const hoje = diaSP(app.agora());
   const sessoes = st.sessoes();
+  const questoes = st.questoes();
   return {
-    cfg, hoje, temas, disciplinas, sessoes,
+    cfg, hoje, temas, disciplinas, sessoes, questoes,
+    questaoPorId: new Map(questoes.map((q) => [q.id, q])),
+    cadernos: st.cadernos(),
+    treino: st.treino(),
     agenda: st.agenda(),
     editais: st.editais(),
     temaPorId: new Map(temas.map((t) => [t.id, t])),

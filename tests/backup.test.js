@@ -33,6 +33,13 @@ async function bancoComDados() {
     await a.gravar(colecaoDoMes(s.mes), s.id, s);
   }
   await a.gravar('agenda', 'a1', { id: 'a1', data: '2027-02-10', tipo: 'revisao', temaIds: ['d-esp1-t1'], minutos: 15 });
+  // Fase 2: caderno com questões, tentativas por dia e um treino em andamento.
+  await a.gravar('cadernos', 'c1', { id: 'c1', nome: 'Prova de teste', tipo: 'prova', provaAssetId: 'asset-da-prova' });
+  await a.gravar('cadernos/c1/questoes', 'q1', { id: 'q1', cadernoId: 'c1', enunciado: 'Item de teste', gabarito: 'C', resumo: { tentativas: 1 } });
+  await a.gravar('cadernos/c1/questoes', 'q2', { id: 'q2', cadernoId: 'c1', enunciado: 'Outro item', gabarito: null });
+  await a.gravar('tentativas', '2027-02', { mes: '2027-02' });
+  await a.gravar('tentativas/2027-02/dias', '2027-02-03', { dia: '2027-02-03', mes: '2027-02', itens: [{ id: 't1-0', qid: 'q1', acertou: true }] });
+  await a.gravar('config', 'treino', { id: 't2', atual: 'q2', fila: [], respostas: [] });
   return a;
 }
 
@@ -68,6 +75,10 @@ test('o backup inclui sessões de todos os meses e o estado dos temas', async ()
   assert.equal(tema.estado, 'em_revisao');
   assert.equal(tema.revisoes.length, 2);
   assert.equal(contarDocumentos(backup.colecoes).porColecao.sessoes, 4); // 2 meses + 2 sessões
+  assert.equal(contarDocumentos(backup.colecoes).porColecao.cadernos, 3); // 1 caderno + 2 questões
+  assert.equal(backup.colecoes['cadernos/c1/questoes'].q1.gabarito, 'C');
+  assert.equal(backup.colecoes['tentativas/2027-02/dias']['2027-02-03'].itens.length, 1);
+  assert.deepEqual(backup.arquivos, [{ id: 'asset-da-prova', de: 'cadernos/c1', campo: 'provaAssetId' }]);
   assert.equal(backup.esquema, 1);
 });
 

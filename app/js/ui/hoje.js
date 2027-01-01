@@ -6,10 +6,14 @@ import { montarPlanoDoDia } from '../core/plano.js';
 import { proporcaoRecuperacao, metaDeRecuperacao } from '../core/stats.js';
 import { duracaoBR, nomeDia, dataBR, maiuscula } from '../core/tempo.js';
 import { folhasAtivas } from '../core/prioridade.js';
+import { questoesParaRefazer, treinavel } from '../core/questoes.js';
+import { abrirTreino } from './questoes.js';
 
 export function render(app) {
   const d = dados(app);
-  const plano = montarPlanoDoDia({ hoje: d.hoje, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitos: d.feitoHoje, agenda: d.agenda });
+  const erros = questoesParaRefazer(d.questoes, d.hoje);
+  const plano = montarPlanoDoDia({ hoje: d.hoje, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitos: d.feitoHoje, agenda: d.agenda, erros });
+  const comQuestoes = new Set(d.questoes.filter(treinavel).flatMap((q) => q.temas || []));
   const prova = textoDaProva(d);
   const prop = proporcaoRecuperacao(d.sessoes, d.hoje, d.cfg);
   const meta = metaDeRecuperacao(d.horizonte.dias, d.cfg);
@@ -33,6 +37,7 @@ export function render(app) {
         h('span', { class: 'nota' }, `meta ${Math.round(meta * 100)}% do tempo; o resto é leitura`))));
 
   const partes = [resumo];
+  if (d.treino) partes.push(h('div', { class: 'aviso info' }, h('span', { class: 'cresce' }, 'Há um treino de questões em andamento.'), h('button', { class: 'botao pequeno', type: 'button', onclick: () => abrirTreino(app, {}) }, 'Continuar treino')));
   if (d.cfg.provisorio && app.store.estado.pronto) {
     partes.push(h('div', { class: 'aviso' }, h('span', { class: 'cresce' }, 'As horas por dia são um valor provisório (10 horas por semana). Ajuste para o plano refletir a sua rotina.'),
       h('a', { class: 'botao pequeno', href: '#configuracoes' }, 'Ajustar horas')));
@@ -54,13 +59,18 @@ export function render(app) {
       h('div', null,
         h('div', { class: 'meta' }, pilulaTipo(item.tipo), h('span', { class: 'num pequeno suave' }, duracaoBR(item.minutos)),
           item.fixado ? h('span', { class: 'pilula' }, 'fixado') : null),
-        h('div', { class: 'titulo' }, tituloDosTemas(item.temaIds, d)),
+        h('div', { class: 'titulo' }, item.tipo === 'erros' ? 'Questões para refazer' : tituloDosTemas(item.temaIds, d)),
         h('div', { class: 'motivo' }, [contextoDoTema(item.temaIds[0], d), item.motivo].filter(Boolean).join(' · '))),
-      ativo
-        ? h('a', { class: 'botao', href: '#sessao' }, 'Em andamento')
-        : h('button', { class: ['botao', i === 0 && !emAndamento ? 'primario' : ''], type: 'button', disabled: Boolean(emAndamento),
-          title: emAndamento ? 'Conclua a sessão em andamento antes de iniciar outra' : null,
-          onclick: () => iniciarCronometro(app, { tipo: item.tipo === 'erros' ? 'questoes' : item.tipo, temaIds: item.temaIds }) }, 'Iniciar')));
+      h('div', { class: 'fila', style: { 'justify-content': 'flex-end' } },
+        item.tipo !== 'erros' && item.tipo !== 'teoria' && item.temaIds.some((id) => comQuestoes.has(id))
+          ? h('button', { class: 'botao', type: 'button', onclick: () => abrirTreino(app, { temaIds: item.temaIds.filter((id) => comQuestoes.has(id)) }) }, 'Questões') : null,
+        item.tipo === 'erros'
+          ? h('button', { class: ['botao', i === 0 ? 'primario' : ''], type: 'button', onclick: () => abrirTreino(app, { soVencidas: true }) }, d.treino ? 'Continuar treino' : 'Treinar')
+          : (ativo
+            ? h('a', { class: 'botao', href: '#sessao' }, 'Em andamento')
+            : h('button', { class: ['botao', i === 0 && !emAndamento ? 'primario' : ''], type: 'button', disabled: Boolean(emAndamento),
+              title: emAndamento ? 'Conclua a sessão em andamento antes de iniciar outra' : null,
+              onclick: () => iniciarCronometro(app, { tipo: item.tipo, temaIds: item.temaIds }) }, 'Iniciar')))));
   });
 
   let corpo;

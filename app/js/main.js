@@ -10,6 +10,7 @@ import * as edital from './ui/edital.js';
 import * as estatisticas from './ui/estatisticas.js';
 import * as configuracoes from './ui/configuracoes.js';
 import * as futuras from './ui/futuras.js';
+import * as questoes from './ui/questoes.js';
 
 const ROTAS = [
   { id: 'hoje', rotulo: 'Hoje', vista: hoje },
@@ -17,7 +18,7 @@ const ROTAS = [
   { id: 'sessao', rotulo: 'Sessão', vista: sessao },
   { id: 'edital', rotulo: 'Edital', vista: edital },
   { id: 'biblioteca', rotulo: 'Biblioteca', vista: futuras.biblioteca },
-  { id: 'questoes', rotulo: 'Questões', vista: futuras.questoes },
+  { id: 'questoes', rotulo: 'Questões', vista: questoes },
   { id: 'estatisticas', rotulo: 'Estatísticas', vista: estatisticas },
   { id: 'configuracoes', rotulo: 'Configurações', vista: configuracoes },
 ];
