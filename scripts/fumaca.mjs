@@ -8,6 +8,7 @@ import { documentosDoEdital } from '../app/js/core/edital.js';
 import { sessaoManual, aplicarSessaoAosTemas } from '../app/js/core/sessao.js';
 import { configEfetiva } from '../app/js/core/config.js';
 import { diaSP, somarDias } from '../app/js/core/tempo.js';
+import { novaQuestao } from '../app/js/core/questoes.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -43,6 +44,13 @@ function dadosDeTeste() {
     colecoes.sessoes[s.mes] = { mes: s.mes };
     (colecoes[`sessoes/${s.mes}/itens`] ||= {})[s.id] = s;
   });
+  // Caderno fictício com 12 itens, para o simulado e a troca de edital.
+  colecoes.cadernos = { cteste: { id: 'cteste', nome: 'Prova fictícia de teste', tipo: 'prova' } };
+  colecoes['cadernos/cteste/questoes'] = {};
+  const temasDasQuestoes = ['e2014-ml-4-a', 'e2014-ml-4-b', 'e2014-pen-1-1'];
+  for (let i = 1; i <= 12; i++) {
+    colecoes['cadernos/cteste/questoes'][`qt${i}`] = novaQuestao({ id: `qt${i}`, cadernoId: 'cteste', origem: 'prova_real', formato: 'certo_errado', enunciado: `Item fictício ${i} da prova de teste.`, gabarito: i % 2 ? 'C' : 'E', situacao: 'aprovada', temas: [temasDasQuestoes[i % 3]], banca: 'Banca de Teste', ano: 2018, numero: i }, new Date());
+  }
   for (const e of docs.editais) colecoes.editais[e.id] = e;
   for (const d of docs.disciplinas) colecoes.disciplinas[d.id] = d;
   for (const t of temas) colecoes.temas[t.id] = t;
@@ -63,6 +71,15 @@ async function abrir({ largura, altura, tema, dados, escala = 1 }) {
       window.__CHAMADAS_IA__ = (window.__CHAMADAS_IA__ || 0) + 1;
       const trechoDoPedido = () => { const m = /<<<TRECHO id=(\S+)\n([\s\S]*?)\nTRECHO>>>/.exec(prompt); return { id: m[1], texto: m[2] }; };
       const palavras = (t, de, n) => t.split(/\s+/).slice(de, de + n).join(' ');
+      if (prompt.includes('TEXTO_DO_CANDIDATO')) {
+        const texto = prompt.split('<<<TEXTO_DO_CANDIDATO')[1].split('TEXTO_DO_CANDIDATO>>>')[0].trim();
+        return { text: JSON.stringify({ criterios: { tema: 1, argumentacao: 2, coerencia: 2.5, critica: 9 }, comentarios: { tema: 'Dentro do tema (teste).' }, erros: [{ trecho: palavras(texto, 0, 3), tipo: 'teste', correcao: 'correção de teste' }, { trecho: 'trecho que não existe no texto', tipo: 'inventado' }], conteudo: [], pontos_fortes: ['Ponto forte de teste.'], melhorar: ['Melhoria de teste.'] }), truncated: false };
+      }
+      if (prompt.includes('<<<ANTIGOS')) {
+        const novo = prompt.split('<<<NOVOS')[1].trim().split(' | ')[0];
+        const antigos = [...prompt.split('<<<ANTIGOS')[1].matchAll(/^(\S+) \| /gm)].map((m) => m[1]);
+        return { text: JSON.stringify(antigos.map((a, i) => ({ antigo: a, novo: i % 2 ? novo : null, confianca: 'media' }))), truncated: false };
+      }
       if (prompt.includes('RESPOSTA_DO_ESTUDANTE')) {
         const t = trechoDoPedido();
         return { text: JSON.stringify({ acertos: ['Ponto certo de teste.'], lacunas: [{ ponto: 'Lacuna de teste.', citacao: palavras(t.texto, 0, 10) }, { ponto: 'Lacuna sem base.', citacao: 'citação inventada pela IA simulada, fora do material' }], erros: [], material_insuficiente: false }), truncated: false };
@@ -207,9 +224,12 @@ const dadosT = dadosDeTeste();
   await p2.context().close();
 }
 
+// Os blocos 6 e 7 partem do banco sem o caderno fictício (ele é do bloco 8).
+const semCaderno = Object.fromEntries(Object.entries(dadosT).filter(([k]) => !k.startsWith('cadernos')));
+
 // 6. Fase 2: importar prova (PDF, IA simulada e gabarito do arquivo), treinar e ver as estatísticas de acerto.
 {
-  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: dadosT });
+  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: semCaderno });
   await ir(p, 'questoes');
   afirmar(await p.getByText('Nenhuma questão pronta para treino').count() === 1, 'banco vazio: treino mostra estado vazio');
   await p.getByRole('button', { name: 'Importar prova' }).click();
@@ -302,7 +322,8 @@ const dadosT = dadosDeTeste();
   await p.getByRole('heading', { name: 'Acerto em questões' }).scrollIntoViewIfNeeded();
   afirmar(await p.getByText('90%').count() >= 1, 'estatística de acerto das provas reais: 90% em 10 questões');
   await p.getByRole('button', { name: /^IA \(0\)/ }).click();
-  afirmar(await p.getByText('Sem tentativas neste período').count() === 1, 'origem IA aparece separada e vazia');
+  await p.getByText('Sem tentativas neste período').waitFor();
+  afirmar(true, 'origem IA aparece separada e vazia');
   await p.getByRole('button', { name: /^Prova real/ }).click();
   await p.locator('#vista').evaluate((el) => { el.scrollTop = el.scrollHeight; });
   await foto(p, 'pc-estatisticas-acerto', false);
@@ -320,7 +341,7 @@ const dadosT = dadosDeTeste();
 
 // 7. Fase 3: biblioteca (envio em lote, duplicado, recusas), leitura, temas, geração com validação, rascunhos, contestar, autoexplicação.
 {
-  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: dadosT });
+  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: semCaderno });
   await ir(p, 'biblioteca');
   afirmar(await p.getByText('Nenhum material enviado').count() === 1, 'biblioteca vazia mostra estado vazio');
   // Material fictício de teste.
@@ -414,6 +435,103 @@ const dadosT = dadosDeTeste();
   await p.locator('.leitor').waitFor(); // o leitor continua aberto no material em que estava
   afirmar(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), 'celular leitor: sem rolagem lateral');
   await foto(p, 'cel-leitor');
+  await p.context().close();
+}
+
+// 8. Fase 4: simulado com nota líquida, discursiva com estimativa e troca de edital com histórico.
+{
+  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: dadosT });
+  await p.waitForFunction(() => window.__app.store.questoes().length === 12);
+  await ir(p, 'questoes');
+  await p.getByRole('button', { name: 'Simulado', exact: true }).click();
+  await p.locator('#sim-fonte').selectOption('caderno');
+  afirmar(/12 questões; tempo de 24 min/.test(await p.locator('section.cartao', { hasText: 'Novo simulado' }).textContent()), 'simulado de prova inteira: 12 itens e tempo proporcional (240 min × 12 ÷ 120)');
+  await p.getByRole('button', { name: 'Começar simulado' }).click();
+  await p.locator('.grade-simulado').waitFor();
+  // 6 certas, 2 erradas, 4 em branco → (6 − 2) × 120 ÷ 12 = 40 pontos.
+  for (let n = 0; n < 8; n++) {
+    const g = await p.evaluate((i) => { const st = window.__app.store; return st.questoes().find((q) => q.id === st.simulado().fila[i]).gabarito; }, n);
+    const certo = n < 6;
+    await p.locator('.opcao-resposta', { hasText: (g === 'C') === certo ? 'Certo' : 'Errado' }).click();
+    await p.waitForFunction((k) => Object.keys(window.__app.store.simulado().respostas).length === k + 1, n);
+    afirmar(n > 0 || (await p.locator('.resultado').count()) === 0, 'simulado não mostra gabarito durante a prova');
+    await p.getByRole('button', { name: 'Próxima ›' }).click();
+    await p.waitForFunction((k) => window.__app.store.simulado().posicao === k + 1, n);
+  }
+  await foto(p, 'pc-simulado', false);
+  await p.evaluate(() => { const st = window.__app.store; return st.salvarSimulado({ ...st.simulado(), inicio: new Date(Date.now() - 10 * 60000).toISOString() }); });
+  await p.getByRole('button', { name: 'Entregar prova' }).click();
+  await p.locator('dialog .primario').click();
+  await p.getByText('40,00 pontos líquidos').waitFor();
+  const simFim = await p.evaluate(() => { const st = window.__app.store; const r = st.simulados()[0]; return { a: r.acertos, e: r.erros, b: r.brancos, nota: r.nota, elim: r.eliminado, tent: st.tentativas().filter((t) => t.simulado).length, sessao: st.sessoes().filter((s) => s.tipo === 'simulado').length, ativo: st.simulado(), cartoes: st.questoes().filter((q) => q.cartao).length }; });
+  afirmar(simFim.a === 6 && simFim.e === 2 && simFim.b === 4 && simFim.nota === 40 && simFim.elim === false, 'nota líquida do simulado: 6 acertos, 2 erros, 4 brancos em 12 itens = 40 pontos');
+  afirmar(simFim.tent === 12 && simFim.sessao === 1 && simFim.ativo === null && simFim.cartoes === 6, 'simulado grava tentativas, sessão e cartões só dos erros e brancos');
+  await foto(p, 'pc-simulado-resultado');
+  await p.getByRole('button', { name: 'Fechar' }).click();
+
+  // Discursiva
+  await p.getByRole('button', { name: 'Discursiva', exact: true }).click();
+  await p.locator('#disc-tema').fill('Tema fictício de teste: a importância do método na perícia.');
+  await p.getByRole('button', { name: 'Começar a escrever' }).click();
+  const redacao = 'O metodo pericial organiza a observação e o registro dos achados. ' + 'Cada etapa precisa ser descrita de modo que outro perito consiga refazer o caminho. '.repeat(9);
+  await p.locator('#disc-texto').fill(redacao);
+  afirmar(/13 de 30 linhas/.test(await p.locator('section.cartao', { hasText: 'Tema' }).last().textContent()), 'discursiva conta as linhas do texto digitado');
+  await foto(p, 'pc-discursiva', false);
+  await p.getByRole('button', { name: 'Concluir' }).click();
+  await p.getByRole('heading', { name: 'Estimativa da IA' }).waitFor();
+  await p.getByRole('button', { name: /Pedir estimativa à IA/ }).click();
+  await p.getByText(/Estimativa: /).waitFor();
+  const disc = await p.evaluate(() => window.__app.store.discursivas()[0]);
+  // Critérios limitados ao máximo: 1 + 2 + 2,5 + 3 (a IA simulada mandou 9) = 8,5; 1 erro válido em 13 linhas.
+  afirmar(disc.correcaoIA.criterios.critica === 3 && disc.correcaoIA.erros.length === 1 && disc.correcaoIA.errosDescartados === 1, 'estimativa da IA: nota limitada ao máximo do critério e erro inexistente descartado');
+  afirmar(Math.abs(disc.correcaoIA.nota - (8.5 - (1 / 13) * 2)) < 1e-9, `nota da discursiva = conteúdo − (erros ÷ linhas) × 2: ${disc.correcaoIA.nota.toFixed(2)}`);
+  afirmar(await p.getByText('Isto é uma estimativa feita por IA, não uma nota de banca').count() === 1, 'a estimativa da IA vem com o aviso de que não é nota de banca');
+  await foto(p, 'pc-discursiva-resultado');
+  await p.getByRole('button', { name: 'Fechar' }).click();
+
+  // Troca de edital: "Enforcamento" tem histórico no edital antigo e título igual no novo.
+  const antes = await p.evaluate(() => { const t = window.__app.store.temas().find((x) => x.id === 'e2014-ml-4-a'); return { estado: t.estado, revisoes: t.revisoes.length, venceEm: t.venceEm }; });
+  await ir(p, 'edital');
+  await p.getByRole('button', { name: 'Editar estrutura' }).click();
+  await p.getByRole('button', { name: 'Trocar de edital…' }).click();
+  await p.locator('#troca-nome').fill('Edital fictício 2027');
+  await p.locator('#troca-texto').fill('CONTEÚDO PROGRAMÁTICO\nCONHECIMENTOS GERAIS\nLÍNGUA PORTUGUESA: 1 Compreensão e interpretação de textos de gêneros variados. 2 Redação de teste.\nCONHECIMENTOS ESPECÍFICOS\nMEDICINA LEGAL: 1 Asfixiologia forense. 1.1 Enforcamento. 1.2 Estrangulamento. 2 Tema inédito de teste, sem par no edital antigo.\n' + 'Fim do conteúdo programático de teste. '.repeat(4));
+  await p.getByRole('button', { name: 'Estruturar pela numeração, sem IA' }).click();
+  await p.getByText(/Árvore do edital novo: 2 disciplinas, 5 unidades de estudo/).waitFor();
+  await p.getByRole('button', { name: 'Seguir para a correspondência de temas' }).click();
+  await p.getByText(/Correspondência: Edital 2014/).waitFor();
+  afirmar(await p.locator('.pilula', { hasText: 'título igual' }).count() >= 1, 'correspondência por título igual já vem preenchida, sem IA');
+  await p.getByRole('button', { name: /Propor com a IA para/ }).click();
+  await p.waitForFunction(() => !/Propondo:/.test(document.body.textContent) && !document.querySelector('.pilula.alerta')?.textContent.includes('sem proposta'), null, { timeout: 30000 });
+  await p.getByRole('button', { name: 'Com histórico' }).click();
+  await foto(p, 'pc-troca-correspondencia');
+  await p.locator('#troca-backup').uncheck();
+  await p.getByRole('button', { name: 'Trocar de edital', exact: true }).click();
+  await p.locator('dialog .primario').click();
+  await p.waitForFunction(() => window.__app.store.editais().some((e) => e.arquivado) && !document.getElementById('troca-progresso'), null, { timeout: 120000 });
+  const depois = await p.evaluate(() => {
+    const st = window.__app.store;
+    const ativos = st.temas().filter((t) => !t.arquivado);
+    const novo = ativos.find((t) => t.titulo === 'Enforcamento');
+    const antigo = st.temas().find((t) => t.id === 'e2014-ml-4-a');
+    const inedito = ativos.find((t) => /inédito/.test(t.titulo));
+    return { editalAtivo: st.editais().find((e) => !e.arquivado).nome, nAtivos: ativos.length, novo: { id: novo.id, estado: novo.estado, revisoes: novo.revisoes.length, venceEm: novo.venceEm }, antigo: { arquivado: antigo.arquivado, subst: antigo.substituidoPor, revisoes: antigo.revisoes.length },
+      inedito: inedito.estado, semPar: st.temas().filter((t) => t.removidoNaTroca && t.arquivado).length, questoes: st.questoes().filter((q) => q.temas.includes(novo.id)).length, antigasNasQuestoes: st.questoes().filter((q) => q.temas.includes('e2014-ml-4-a')).length, discsAtivas: st.disciplinas().filter((d) => !d.arquivado).length };
+  });
+  afirmar(depois.editalAtivo === 'Edital fictício 2027' && depois.discsAtivas === 2 && depois.nAtivos === 6, `edital novo ativo: 2 disciplinas e 6 temas e subtemas (${depois.nAtivos}); o de 2014 ficou arquivado`);
+  afirmar(depois.novo.estado === antes.estado && depois.novo.revisoes === antes.revisoes && depois.novo.venceEm === antes.venceEm, `o histórico acompanhou o tema correspondente (${depois.novo.estado}, ${depois.novo.revisoes} recuperações)`);
+  afirmar(depois.antigo.arquivado && depois.antigo.subst === depois.novo.id && depois.antigo.revisoes === antes.revisoes, 'tema antigo arquivado, apontando para o novo, com o histórico guardado');
+  afirmar(depois.inedito === 'nao_visto' && depois.semPar > 0, 'tema inédito começa como não visto; temas sem par ficam arquivados');
+  afirmar(depois.questoes === 4 && depois.antigasNasQuestoes === 0, 'questões do tema antigo passaram a apontar para o tema novo');
+  await ir(p, 'hoje');
+  afirmar(!(await p.locator('.aviso.critico').count()) && await p.locator('.item-plano').count() > 0, 'plano do dia funciona com o edital novo');
+  await ir(p, 'estatisticas');
+  await p.getByRole('button', { name: '30 dias' }).click();
+  const porTema = await p.locator('section.cartao', { hasText: 'Por tema' }).first().textContent();
+  afirmar(/Enforcamento/.test(porTema), 'sessões antigas contam no tema novo correspondente');
+  afirmar(await p.getByRole('heading', { name: 'Simulados: nota líquida' }).count() === 1 && await p.getByRole('heading', { name: 'Discursivas' }).count() === 1, 'estatísticas mostram simulados e discursivas');
+  await ir(p, 'edital');
+  await foto(p, 'pc-edital-novo');
   await p.context().close();
 }
 

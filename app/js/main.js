@@ -114,6 +114,7 @@ function desenharAvisos() {
 }
 
 let pendente = false;
+let apertando = false;
 function campoEmFoco() {
   const a = document.activeElement;
   return a && el.vista.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(checkbox|radio|button)$/.test(a.type || '');
@@ -124,7 +125,8 @@ function desenhar(forcar = false) {
   desenharTopo();
   desenharAvisos();
   desenharNavegacao();
-  if (!forcar && (haDialogoAberto() || campoEmFoco())) { pendente = true; return; }
+  // Com um botão sendo apertado, redesenhar trocaria o botão de lugar e o clique se perderia.
+  if (!forcar && (haDialogoAberto() || campoEmFoco() || apertando)) { pendente = true; return; }
   pendente = false;
   const rolagem = el.vista.scrollTop;
   const rota = ROTAS.find((r) => r.id === app.rota);
@@ -172,6 +174,19 @@ async function iniciar() {
   desenhar(true);
   addEventListener('hashchange', aoTrocarRota);
   el.vista.addEventListener('focusout', () => { if (pendente) setTimeout(() => { if (pendente) desenhar(false); }, 0); });
+  // Enquanto o dedo ou o mouse está apertado, a tela não muda; o redesenho pendente roda depois do clique.
+  const soltar = () => { apertando = false; if (pendente) setTimeout(() => { if (pendente && !apertando) desenhar(false); }, 0); };
+  let seguranca = null;
+  addEventListener('pointerdown', () => {
+    apertando = true;
+    // Se o dedo soltar fora da página, o "solta" não chega: a trava se desfaz sozinha.
+    clearTimeout(seguranca);
+    seguranca = setTimeout(soltar, 1500);
+  }, true);
+  addEventListener('blur', soltar);
+  addEventListener('click', soltar);
+  addEventListener('pointerup', () => setTimeout(soltar, 120), true);
+  addEventListener('pointercancel', soltar, true);
   aoFecharDialogo(() => { if (pendente) desenhar(false); });
   // Relógio: atualiza só o texto do cronômetro; vira o dia à meia-noite de São Paulo.
   let diaVisto = null;

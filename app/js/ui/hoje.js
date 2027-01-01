@@ -37,6 +37,8 @@ export function render(app) {
         h('span', { class: 'nota' }, `meta ${Math.round(meta * 100)}% do tempo; o resto é leitura`))));
 
   const partes = [resumo];
+  if (d.simulado) partes.push(h('div', { class: 'aviso info' }, h('span', { class: 'cresce' }, 'Há um simulado em andamento: o tempo continua correndo.'), h('button', { class: 'botao pequeno', type: 'button', onclick: () => app.ir('questoes') }, 'Voltar à prova')));
+  if (app.store.rascunhoDiscursiva()) partes.push(h('div', { class: 'aviso info' }, h('span', { class: 'cresce' }, 'Há uma discursiva em andamento.'), h('button', { class: 'botao pequeno', type: 'button', onclick: () => app.ir('questoes') }, 'Voltar ao texto')));
   if (d.treino) partes.push(h('div', { class: 'aviso info' }, h('span', { class: 'cresce' }, 'Há um treino de questões em andamento.'), h('button', { class: 'botao pequeno', type: 'button', onclick: () => abrirTreino(app, {}) }, 'Continuar treino')));
   if (d.cfg.provisorio && app.store.estado.pronto) {
     partes.push(h('div', { class: 'aviso' }, h('span', { class: 'cresce' }, 'As horas por dia são um valor provisório (10 horas por semana). Ajuste para o plano refletir a sua rotina.'),

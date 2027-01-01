@@ -152,6 +152,33 @@ export function render(app) {
   }
 
   partes.push(secaoAcerto(app, d, de, ate));
+  partes.push(secaoProvas(app, d));
+  return h('div', { class: 'pilha' }, partes);
+}
+
+/** Simulados (nota líquida pela regra do edital) e discursivas. */
+function secaoProvas(app, d) {
+  const sims = app.store.simulados().sort((a, b) => (a.inicio < b.inicio ? -1 : 1));
+  const discs = app.store.discursivas().sort((a, b) => (a.inicio < b.inicio ? -1 : 1));
+  const partes = [];
+  if (!sims.length) partes.push(vazio('Simulados', 'Nenhum simulado feito. A nota líquida de cada um aparece aqui, pela regra do edital.', h('a', { class: 'botao', href: '#questoes' }, 'Abrir Questões')));
+  else {
+    const topo = (v) => { const t = Math.max(d.cfg.prova.minimoObjetiva, Math.ceil(v / 20) * 20); return t; };
+    partes.push(h('section', { class: 'cartao pilha-curta' },
+      h('h2', null, 'Simulados: nota líquida'),
+      sims.length > 1 ? graficoBarras(sims.map((s) => ({ rotulo: dataBR(s.dia), valor: Math.max(0, s.nota), meta: s.minimo, fraco: s.total + s.anuladas < d.cfg.prova.itens, dica: `${dataBR(s.dia, true)}: ${numeroBR(s.nota, 1)} pontos em ${s.total} itens (mínimo ${s.minimo})` })),
+        { altura: 160, maximo: topo, formatar: (v) => String(Math.round(v)), rotuloA11y: 'Nota líquida de cada simulado, com o mínimo para não ser eliminado', cadaRotulo: Math.ceil(sims.length / 8) }) : null,
+      sims.length > 1 ? h('div', { class: 'legenda' }, h('span', null, h('i', { style: { background: 'var(--serie)' } }), 'prova inteira'), h('span', null, h('i', { style: { background: 'var(--serie-suave)' } }), 'simulado menor que a prova'), h('span', null, h('i', { style: { background: 'var(--texto)', height: '2px' } }), 'mínimo')) : null,
+      tabela([{ t: 'Dia' }, { t: 'Simulado' }, { t: 'Itens', n: 1 }, { t: 'Acertos', n: 1 }, { t: 'Erros', n: 1 }, { t: 'Brancos', n: 1 }, { t: 'Nota líquida', n: 1 }],
+        [...sims].reverse().map((s) => [dataBR(s.dia, true), s.descricao, String(s.total), String(s.acertos), String(s.erros), String(s.brancos), `${numeroBR(s.nota, 1)}${s.eliminado ? ' (abaixo do mínimo)' : ''}`])),
+      h('p', { class: 'suave pequeno' }, `Nota = (acertos − erros × ${d.cfg.prova.descontoErro}) × valor do item, na escala de ${d.cfg.prova.pontosTotal} pontos. Nota negativa aparece como zero no gráfico.`)));
+  }
+  if (discs.length) {
+    partes.push(h('section', { class: 'cartao pilha-curta' }, h('h2', null, 'Discursivas'),
+      tabela([{ t: 'Dia' }, { t: 'Tema' }, { t: 'Linhas', n: 1 }, { t: 'Estimativa da IA', n: 1 }, { t: 'Minha nota', n: 1 }],
+        [...discs].reverse().map((x) => [dataBR(x.dia, true), x.tema.length > 70 ? `${x.tema.slice(0, 70)}…` : x.tema, String(x.linhas), x.correcaoIA ? numeroBR(x.correcaoIA.nota, 1) : 'sem estimativa', x.minhaCorrecao ? numeroBR(x.minhaCorrecao.nota, 1) : 'sem nota'])),
+      h('p', { class: 'suave pequeno' }, 'A estimativa da IA não é nota de banca.')));
+  }
   return h('div', { class: 'pilha' }, partes);
 }
 

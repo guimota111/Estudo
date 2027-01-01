@@ -112,7 +112,8 @@ export function registrarTentativaNaQuestao(q, { acertou, branco, confianca, mot
     brancos: r.brancos + (branco ? 1 : 0),
     ultima: { em: instante.toISOString(), dia, acertou, branco, confianca: branco ? null : confianca, motivo },
   };
-  const nota = branco ? NOTA.AGAIN : notaDeQuestao({ acertou, confianca });
+  // Em simulado não há registro de confiança: o acerto só atualiza um cartão que já exista.
+  const nota = branco ? NOTA.AGAIN : (acertou && confianca == null ? NOTA.GOOD : notaDeQuestao({ acertou, confianca }));
   const novo = { ...q, resumo };
   if (!q.cartao && nota === NOTA.GOOD && !q.marcada) return { questao: novo, nota, virouCartao: false };
   const ag = revisarCartao(q.cartao || null, nota, instante, cfg, { hoje: dia, fuzz: opcoes.fuzz });

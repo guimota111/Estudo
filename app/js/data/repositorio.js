@@ -7,7 +7,7 @@ import { montarBackup, planoDeRestauracao, validarBackup } from '../core/backup.
  * - tentativas/<mês>/dias: um documento por dia, com as tentativas do dia;
  * - cadernos/<caderno>/questoes: uma questão por documento (um caderno por prova importada, por exemplo).
  */
-export const COLECOES_FIXAS = ['config', 'editais', 'disciplinas', 'temas', 'agenda', 'sessoes', 'tentativas', 'cadernos', 'materiais'];
+export const COLECOES_FIXAS = ['config', 'editais', 'disciplinas', 'temas', 'agenda', 'sessoes', 'tentativas', 'cadernos', 'materiais', 'simulados', 'discursivas'];
 export const SUBCOLECOES = { sessoes: 'itens', tentativas: 'dias', cadernos: 'questoes' };
 export const colecaoDoMes = (mes) => `sessoes/${mes}/itens`;
 export const colecaoDeTentativas = (mes) => `tentativas/${mes}/dias`;

@@ -5,6 +5,8 @@ import { tentar } from './acoes.js';
 import * as treino from './treino.js';
 import * as importar from './importar.js';
 import * as gerar from './gerar.js';
+import * as simulado from './simulado.js';
+import * as discursiva from './discursiva.js';
 import { novaQuestao, validarQuestao, incompleta, treinavel, marcarQuestao, alertaLegislacao, FORMATOS, ROTULO_FORMATO, ORIGENS, ROTULO_ORIGEM, SITUACOES, ROTULO_SITUACAO, ROTULO_CONFIANCA, LETRAS } from '../core/questoes.js';
 import { novoId } from '../core/sessao.js';
 import { dataBR } from '../core/tempo.js';
@@ -181,11 +183,17 @@ export function render(app) {
   const d = dados(app);
   const nRascunhos = gerar.contarRascunhos(d);
   const abas = segmentado([
-    { valor: 'treinar', rotulo: 'Treinar' }, { valor: 'banco', rotulo: 'Banco' }, { valor: 'importar', rotulo: 'Importar prova' },
+    { valor: 'treinar', rotulo: 'Treinar' }, { valor: 'simulado', rotulo: 'Simulado' }, { valor: 'discursiva', rotulo: 'Discursiva' },
+    { valor: 'banco', rotulo: 'Banco' }, { valor: 'importar', rotulo: 'Importar prova' },
     { valor: 'gerar', rotulo: 'Gerar com IA' }, { valor: 'rascunhos', rotulo: `Rascunhos (${nRascunhos})` },
   ], ui.aba, (v) => { ui.aba = v; app.ir('questoes'); }, 'Seção de questões');
   let conteudo;
+  // Durante um simulado ou uma discursiva, a tela fica só com a prova.
+  if (d.simulado) return h('div', { class: 'pilha' }, simulado.render(app));
+  if (app.store.rascunhoDiscursiva()) return h('div', { class: 'pilha' }, discursiva.render(app));
   if (ui.aba === 'banco') conteudo = abaBanco(app, d);
+  else if (ui.aba === 'simulado') conteudo = simulado.render(app);
+  else if (ui.aba === 'discursiva') conteudo = discursiva.render(app);
   else if (ui.aba === 'gerar') conteudo = gerar.renderGerar(app);
   else if (ui.aba === 'rascunhos') conteudo = gerar.renderRascunhos(app);
   else if (ui.aba === 'importar') conteudo = importar.render(app, { aoSalvar: (cadernoId) => { ui.aba = 'banco'; ui.cadernoId = cadernoId; ui.situacao = ''; ui.origem = ''; ui.busca = ''; app.redesenhar(); } });

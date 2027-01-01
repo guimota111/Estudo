@@ -5,6 +5,17 @@ import { ROTULO_ESTADO, FAIXAS } from '../core/estados.js';
 import { ROTULO_TIPO, minutosNoDia } from '../core/stats.js';
 import { montarArvore, caminhoDoTema, folhasDoTema } from '../core/edital.js';
 import { horizonte } from '../core/espacamento.js';
+import { mapaDeSubstituicao } from '../core/troca.js';
+
+/**
+ * Mapa id → tema. Depois de uma troca de edital, o id de um tema antigo leva ao tema novo
+ * correspondente: assim sessões, tentativas e simulados antigos contam no tema atual.
+ */
+export function mapaDeTemas(temas) {
+  const mapa = new Map(temas.map((t) => [t.id, t]));
+  for (const [antigo, novo] of mapaDeSubstituicao(temas)) if (mapa.has(novo)) mapa.set(antigo, mapa.get(novo));
+  return mapa;
+}
 
 /** Fotografia dos dados para uma renderização. */
 export function dados(app) {
@@ -23,8 +34,9 @@ export function dados(app) {
     confusoes: st.confusoes(),
     treino: st.treino(),
     agenda: st.agenda(),
-    editais: st.editais(),
-    temaPorId: new Map(temas.map((t) => [t.id, t])),
+    editais: st.editais().sort((x, y) => Number(Boolean(x.arquivado)) - Number(Boolean(y.arquivado))),
+    simulado: st.simulado(),
+    temaPorId: mapaDeTemas(temas),
     discPorId: new Map(disciplinas.map((d) => [d.id, d])),
     cronometro: st.cronometro(),
     horizonte: horizonte(hoje, cfg),

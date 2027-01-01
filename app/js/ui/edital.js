@@ -7,8 +7,9 @@ import { ESTADOS, ROTULO_ESTADO } from '../core/estados.js';
 import { pesosDasDisciplinas } from '../core/prioridade.js';
 import { novoId } from '../core/sessao.js';
 import { numeroBR } from './dom.js';
+import * as troca from './troca.js';
 
-const ui = { abertas: new Set(), estado: '', conferir: false, busca: '', editando: false, arquivados: false };
+const ui = { abertas: new Set(), estado: '', conferir: false, busca: '', editando: false, arquivados: false, trocando: false };
 const normal = (t) => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 function barraEstados(contagem) {
@@ -175,6 +176,7 @@ async function importarEdital(app, arquivo) {
 
 export function render(app) {
   const d = dados(app);
+  if (ui.trocando) return troca.render(app, { aoSair: () => { ui.trocando = false; ui.editando = false; app.ir('edital'); } });
   const arquivoJson = h('input', { type: 'file', id: 'arquivo-edital', accept: '.json,application/json', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importarEdital(app, f); } });
   const botaoImportar = h('button', { class: 'botao', type: 'button', onclick: () => arquivoJson.click() }, 'Importar edital (JSON)');
   if (!d.disciplinas.length) {
@@ -188,14 +190,15 @@ export function render(app) {
   const pesos = pesosDasDisciplinas(d.disciplinas, d.cfg);
   const todasFolhas = arvore.filter((x) => !x.arquivado).flatMap(folhasDaDisciplina).filter((t) => !t.arquivado);
   const geral = contarEstados(todasFolhas);
-  const edital = d.editais[0];
+  const edital = d.editais.find((e) => !e.arquivado) || d.editais[0];
+  const anteriores = d.editais.filter((e) => e.arquivado);
   const somaPesos = [...pesos.values()].reduce((s, p) => s + p.peso, 0);
   const blocos = arvore.map((disc) => blocoDisciplina(app, d, disc, pesos, arvore)).filter(Boolean);
 
   const cabecalho = h('section', { class: 'cartao pilha' },
     h('div', { class: 'fila entre' },
       h('div', null, h('h2', null, edital?.nome || 'Edital'),
-        h('p', { class: 'suave pequeno' }, [edital?.provisorio ? 'Base provisória até sair o edital novo.' : null, edital?.fonte ? `Fonte: ${edital.fonte}` : null].filter(Boolean).join(' '))),
+        h('p', { class: 'suave pequeno' }, [edital?.provisorio ? 'Base provisória até sair o edital novo.' : null, edital?.fonte ? `Fonte: ${edital.fonte}` : null, anteriores.length ? `Editais anteriores, arquivados: ${anteriores.map((e) => e.nome).join('; ')}.` : null].filter(Boolean).join(' '))),
       h('div', { class: 'fila' },
         h('button', { class: ['botao', ui.editando ? 'primario' : ''], type: 'button', 'aria-pressed': String(ui.editando), onclick: () => { ui.editando = !ui.editando; if (!ui.editando) ui.arquivados = false; app.redesenhar(); } }, ui.editando ? 'Concluir edição' : 'Editar estrutura'))),
     h('div', { class: 'pilha-curta' },
@@ -210,6 +213,7 @@ export function render(app) {
         ui.editando ? h('label', { class: 'marcar' }, h('input', { type: 'checkbox', id: 'filtro-arquivados', checked: ui.arquivados, onchange: (e) => { ui.arquivados = e.target.checked; app.redesenhar(); } }), h('span', null, 'Mostrar arquivados')) : null)));
 
   const rodape = ui.editando ? h('div', { class: 'fila' },
+    h('button', { class: 'botao', type: 'button', onclick: () => { ui.trocando = true; app.ir('edital'); } }, 'Trocar de edital…'),
     h('button', { class: 'botao', type: 'button', onclick: async () => {
       let grupo = 'especificos';
       const nome = await pedirTexto('Nova disciplina', 'Nome da disciplina', '',

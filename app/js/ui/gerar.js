@@ -28,7 +28,7 @@ const rascunhosDe = (d) => d.questoes.filter((q) => q.origem === 'ia' && (q.situ
 export const contarRascunhos = (d) => rascunhosDe(d).length;
 
 /** Trechos ligados a um ou dois temas, até o limite de um pedido. */
-async function trechosDosTemas(app, d, temaIds, limite = LIMITE_POR_PEDIDO) {
+export async function trechosDosTemas(app, d, temaIds, limite = LIMITE_POR_PEDIDO) {
   const saida = [];
   let tamanho = 0;
   for (const temaId of temaIds) {

@@ -35,6 +35,7 @@ function filtrar(d) {
 async function comecar(app) {
   const d = dados(app);
   if (d.treino) return;
+  if (d.simulado) return torrada('Há um simulado em andamento. Entregue a prova antes de começar um treino.', 'erro');
   const fila = montarFila(filtrar(d), { quantidade: filtro.quantidade, hoje: d.hoje, temaPorId: d.temaPorId, discPorId: d.discPorId, soVencidas: filtro.soVencidas });
   if (!fila.length) return torrada('Nenhuma questão combina com os filtros.', 'erro');
   ui.resposta = null;

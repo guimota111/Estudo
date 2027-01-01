@@ -29,6 +29,8 @@ export const PADRAO = Object.freeze({
     notaMaxima: 10,
     minimo: 6,
     descontoPorErro: 2, // NPD = ND − (erros ÷ linhas) × 2 (edital de 2014, item 8.5.14)
+    minutos: 60, // tempo sugerido para escrever (heurística: o edital de 2014 não separa o tempo da discursiva)
+    caracteresPorLinha: 65, // para estimar as linhas de um texto digitado (heurística)
     criterios: [
       { id: 'tema', nome: 'Adequação ao tema', max: 1 },
       { id: 'argumentacao', nome: 'Argumentação', max: 3 },

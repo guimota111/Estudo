@@ -132,6 +132,8 @@ function secaoProva(app, cfg, d) {
     { c: 'discursiva.linhas', r: 'Discursiva: linhas', t: 'int', min: 1, max: 300 },
     { c: 'discursiva.minimo', r: 'Discursiva: nota mínima', t: 'num', min: 0, max: 100 },
     { c: 'discursiva.descontoPorErro', r: 'Discursiva: desconto por erro de português', t: 'num', min: 0, max: 20, a: 'Nota = conteúdo − (erros ÷ linhas) × este valor.' },
+    { c: 'discursiva.minutos', r: 'Discursiva: tempo sugerido (min)', t: 'int', min: 5, max: 300, h: true },
+    { c: 'discursiva.caracteresPorLinha', r: 'Discursiva: caracteres por linha', t: 'int', min: 30, max: 120, h: true, a: 'Para estimar as linhas de um texto digitado.' },
   ], { prefixo: 'prova' });
   const coletarOriginal = form.coletar;
   form.coletar = () => {
@@ -346,5 +348,5 @@ export function render(app) {
       h('h2', null, 'Fontes das regras'),
       h('p', { class: 'suave pequeno' }, 'As recomendações do app seguem estas referências. O cronograma é calculado por regras fixas e testadas; a IA não decide o que estudar.'),
       h('ol', { class: 'pequeno', style: { margin: 0, 'padding-left': '20px' } }, FONTES.map(([nome, url]) => h('li', null, h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, nome)))),
-      h('p', { class: 'suave pequeno' }, `Fase 1 · esquema de dados ${ESQUEMA} · repetição espaçada com ts-fsrs 5.4.2 · dias e semanas em America/Sao_Paulo`)));
+      h('p', { class: 'suave pequeno' }, `Fases 1 a 4 · esquema de dados ${ESQUEMA} · repetição espaçada com ts-fsrs 5.4.2 · dias e semanas em America/Sao_Paulo`)));
 }
