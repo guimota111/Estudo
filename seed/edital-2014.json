@@ -1,0 +1,1939 @@
+{
+ "edital": {
+  "id": "e2014",
+  "nome": "Edital 2014 (provisório)",
+  "provisorio": true,
+  "banca": "Fundação Universa",
+  "fonte": "Edital nº 01 – PCDF – Perito Médico-Legista, de 30/12/2014, Anexo I (DODF nº 275, edição extra, 31/12/2014)",
+  "url": "https://cientificaconcursos.com.br/wp-content/uploads/2024/12/Edital-PCDF-Medico-Legista-2014-2.pdf"
+ },
+ "disciplinas": [
+  {
+   "id": "e2014-lp",
+   "nome": "Língua Portuguesa",
+   "grupo": "gerais",
+   "conferir": null,
+   "temas": [
+    {
+     "id": "e2014-lp-1",
+     "codigo": "1",
+     "titulo": "Compreensão e interpretação de textos de gêneros variados",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-lp-2",
+     "codigo": "2",
+     "titulo": "Reconhecimento de tipos e gêneros textuais",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-lp-3",
+     "codigo": "3",
+     "titulo": "Domínio da ortografia oficial",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-lp-3-1",
+       "codigo": "3.1",
+       "titulo": "Emprego das letras",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-3-2",
+       "codigo": "3.2",
+       "titulo": "Emprego da acentuação gráfica",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-lp-4",
+     "codigo": "4",
+     "titulo": "Domínio dos mecanismos de coesão textual",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-lp-4-1",
+       "codigo": "4.1",
+       "titulo": "Emprego de elementos de referenciação, substituição e repetição, de conectores e outros elementos de sequenciação textual",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-4-2",
+       "codigo": "4.2",
+       "titulo": "Emprego/correlação de tempos e modos verbais",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-lp-5",
+     "codigo": "5",
+     "titulo": "Domínio da estrutura morfossintática do período",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-lp-5-1",
+       "codigo": "5.1",
+       "titulo": "Relações de coordenação entre orações e entre termos da oração",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-5-2",
+       "codigo": "5.2",
+       "titulo": "Relações de subordinação entre orações e entre termos da oração",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-5-3",
+       "codigo": "5.3",
+       "titulo": "Emprego dos sinais de pontuação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-5-4",
+       "codigo": "5.4",
+       "titulo": "Concordância verbal e nominal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-5-5",
+       "codigo": "5.5",
+       "titulo": "Emprego do sinal indicativo de crase",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-5-6",
+       "codigo": "5.6",
+       "titulo": "Colocação dos pronomes átonos",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-lp-6",
+     "codigo": "6",
+     "titulo": "Reescritura de frases e parágrafos do texto",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-lp-6-1",
+       "codigo": "6.1",
+       "titulo": "Substituição de palavras ou de trechos de texto",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-6-2",
+       "codigo": "6.2",
+       "titulo": "Retextualização de diferentes gêneros e níveis de formalidade",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-lp-7",
+     "codigo": "7",
+     "titulo": "Correspondência oficial (conforme Manual de Redação da Presidência da República)",
+     "conferir": {
+      "motivo": "O edital cita o Manual de Redação da Presidência da República: conferir a edição vigente."
+     },
+     "subtemas": [
+      {
+       "id": "e2014-lp-7-1",
+       "codigo": "7.1",
+       "titulo": "Adequação da linguagem ao tipo de documento",
+       "conferir": null
+      },
+      {
+       "id": "e2014-lp-7-2",
+       "codigo": "7.2",
+       "titulo": "Adequação do formato do texto ao gênero",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-atu",
+   "nome": "Atualidades",
+   "grupo": "gerais",
+   "conferir": null,
+   "temas": [
+    {
+     "id": "e2014-atu-1",
+     "codigo": "1",
+     "titulo": "Tópicos atuais e relevantes de diversas áreas (desenvolvimento sustentável, ecologia, tecnologia, energia, política, economia, sociedade, relações internacionais, educação, saúde, segurança, artes e literatura) e suas vinculações históricas",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-atu-2",
+     "codigo": "2",
+     "titulo": "Atualidades e contextos históricos, geográficos, sociais, políticos, econômicos e culturais do Distrito Federal e da Região Integrada de Desenvolvimento do Entorno (RIDE)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-atu-3",
+     "codigo": "3",
+     "titulo": "Noções de cidadania",
+     "conferir": null,
+     "subtemas": []
+    }
+   ]
+  },
+  {
+   "id": "e2014-inf",
+   "nome": "Noções de Informática",
+   "grupo": "gerais",
+   "conferir": {
+    "motivo": "O edital de 2014 cita versões antigas (Windows 7, Office 2010, BrOffice, Internet Explorer, Outlook Express). Conferir no edital novo."
+   },
+   "temas": [
+    {
+     "id": "e2014-inf-1",
+     "codigo": "1",
+     "titulo": "Noções de sistema operacional (ambientes Linux e Windows 7)",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-inf-1-a",
+       "codigo": "",
+       "titulo": "Ambiente Linux",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-1-b",
+       "codigo": "",
+       "titulo": "Ambiente Windows 7",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-inf-2",
+     "codigo": "2",
+     "titulo": "Edição de textos, planilhas e apresentações (ambientes Microsoft Office 2010 e BrOffice)",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-inf-2-a",
+       "codigo": "",
+       "titulo": "Edição de textos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-2-b",
+       "codigo": "",
+       "titulo": "Planilhas",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-2-c",
+       "codigo": "",
+       "titulo": "Apresentações",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-inf-3",
+     "codigo": "3",
+     "titulo": "Redes de computadores",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-inf-3-1",
+       "codigo": "3.1",
+       "titulo": "Conceitos básicos, ferramentas, aplicativos e procedimentos de Internet e intranet",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-2",
+       "codigo": "3.2",
+       "titulo": "Programas de navegação (Microsoft Internet Explorer, Mozilla Firefox, Google Chrome e similares)",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-3",
+       "codigo": "3.3",
+       "titulo": "Programas de correio eletrônico (Outlook Express, Mozilla Thunderbird e similares)",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-4",
+       "codigo": "3.4",
+       "titulo": "Sítios de busca e pesquisa na Internet",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-5",
+       "codigo": "3.5",
+       "titulo": "Grupos de discussão",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-6",
+       "codigo": "3.6",
+       "titulo": "Redes sociais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-3-7",
+       "codigo": "3.7",
+       "titulo": "Computação na nuvem (cloud computing)",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-inf-4",
+     "codigo": "4",
+     "titulo": "Conceitos de organização e de gerenciamento de informações, arquivos, pastas e programas",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-inf-5",
+     "codigo": "5",
+     "titulo": "Segurança da informação",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-inf-5-1",
+       "codigo": "5.1",
+       "titulo": "Procedimentos de segurança",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-5-2",
+       "codigo": "5.2",
+       "titulo": "Noções de vírus, worms e pragas virtuais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-5-3",
+       "codigo": "5.3",
+       "titulo": "Aplicativos para segurança (antivírus, firewall, anti-spyware etc.)",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-5-4",
+       "codigo": "5.4",
+       "titulo": "Procedimentos de backup",
+       "conferir": null
+      },
+      {
+       "id": "e2014-inf-5-5",
+       "codigo": "5.5",
+       "titulo": "Armazenamento de dados na nuvem (cloud storage)",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-rl",
+   "nome": "Raciocínio Lógico",
+   "grupo": "gerais",
+   "conferir": null,
+   "temas": [
+    {
+     "id": "e2014-rl-1",
+     "codigo": "1",
+     "titulo": "Estruturas lógicas",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-rl-2",
+     "codigo": "2",
+     "titulo": "Lógica de argumentação: analogias, inferências, deduções e conclusões",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-rl-3",
+     "codigo": "3",
+     "titulo": "Lógica sentencial (ou proposicional)",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-rl-3-1",
+       "codigo": "3.1",
+       "titulo": "Proposições simples e compostas",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-3-2",
+       "codigo": "3.2",
+       "titulo": "Tabelas-verdade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-3-3",
+       "codigo": "3.3",
+       "titulo": "Equivalências",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-3-4",
+       "codigo": "3.4",
+       "titulo": "Leis de De Morgan",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-3-5",
+       "codigo": "3.5",
+       "titulo": "Diagramas lógicos",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-rl-4",
+     "codigo": "4",
+     "titulo": "Lógica de primeira ordem",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-rl-5",
+     "codigo": "5",
+     "titulo": "Princípios de contagem e probabilidade",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-rl-5-a",
+       "codigo": "",
+       "titulo": "Princípios de contagem",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-5-b",
+       "codigo": "",
+       "titulo": "Probabilidade",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-rl-6",
+     "codigo": "6",
+     "titulo": "Operações com conjuntos",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-rl-7",
+     "codigo": "7",
+     "titulo": "Raciocínio lógico envolvendo problemas aritméticos, geométricos e matriciais",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-rl-7-a",
+       "codigo": "",
+       "titulo": "Problemas aritméticos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-7-b",
+       "codigo": "",
+       "titulo": "Problemas geométricos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-rl-7-c",
+       "codigo": "",
+       "titulo": "Problemas matriciais",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-leg",
+   "nome": "Legislação aplicável à PCDF",
+   "grupo": "gerais",
+   "conferir": {
+    "motivo": "Legislação: conferir a redação vigente em fonte oficial."
+   },
+   "temas": [
+    {
+     "id": "e2014-leg-1",
+     "codigo": "1",
+     "titulo": "Lei nº 9.264/1996 (desmembramento e reorganização da Carreira Policial Civil do Distrito Federal)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-2",
+     "codigo": "2",
+     "titulo": "Decreto nº 59.310/1966 (Regime Jurídico dos Funcionários Policiais Civis do Departamento Federal de Segurança Pública e da Polícia do Distrito Federal)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-3",
+     "codigo": "3",
+     "titulo": "Lei nº 4.878/1965 (regime jurídico peculiar dos funcionários policiais civis da União e do Distrito Federal)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-4",
+     "codigo": "4",
+     "titulo": "Lei Distrital nº 837, de 28 de dezembro de 1994",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-5",
+     "codigo": "5",
+     "titulo": "Lei nº 8.112, de 11 de dezembro de 1990",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-6",
+     "codigo": "6",
+     "titulo": "Lei nº 12.030, de 17 de setembro de 2009",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-leg-7",
+     "codigo": "7",
+     "titulo": "Regimento Interno da PCDF (Decreto Distrital nº 30.490, de 22 de junho de 2009)",
+     "conferir": null,
+     "subtemas": []
+    }
+   ]
+  },
+  {
+   "id": "e2014-con",
+   "nome": "Noções de Direito Constitucional",
+   "grupo": "gerais",
+   "conferir": {
+    "motivo": "Legislação: conferir a redação vigente em fonte oficial."
+   },
+   "temas": [
+    {
+     "id": "e2014-con-1",
+     "codigo": "1",
+     "titulo": "Constituição da República Federativa do Brasil de 1988",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-1-1",
+       "codigo": "1.1",
+       "titulo": "Princípios fundamentais",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-2",
+     "codigo": "2",
+     "titulo": "Aplicabilidade das normas constitucionais",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-2-1",
+       "codigo": "2.1",
+       "titulo": "Normas de eficácia plena, contida e limitada",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-2-2",
+       "codigo": "2.2",
+       "titulo": "Normas programáticas",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-3",
+     "codigo": "3",
+     "titulo": "Direitos e garantias fundamentais",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-3-a",
+       "codigo": "",
+       "titulo": "Direitos e deveres individuais e coletivos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-3-b",
+       "codigo": "",
+       "titulo": "Direitos sociais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-3-c",
+       "codigo": "",
+       "titulo": "Direitos de nacionalidade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-3-d",
+       "codigo": "",
+       "titulo": "Direitos políticos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-3-e",
+       "codigo": "",
+       "titulo": "Partidos políticos",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-4",
+     "codigo": "4",
+     "titulo": "Organização político-administrativa do Estado",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-4-1",
+       "codigo": "4.1",
+       "titulo": "Estado federal brasileiro, União, estados, Distrito Federal, municípios e territórios",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-5",
+     "codigo": "5",
+     "titulo": "Administração pública",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-5-a",
+       "codigo": "",
+       "titulo": "Disposições gerais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-5-b",
+       "codigo": "",
+       "titulo": "Servidores públicos",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-6",
+     "codigo": "6",
+     "titulo": "Poder Executivo",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-6-1",
+       "codigo": "6.1",
+       "titulo": "Atribuições e responsabilidades do presidente da República",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-7",
+     "codigo": "7",
+     "titulo": "Poder Legislativo",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-7-1",
+       "codigo": "7.1",
+       "titulo": "Estrutura",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-7-2",
+       "codigo": "7.2",
+       "titulo": "Funcionamento e atribuições",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-7-3",
+       "codigo": "7.3",
+       "titulo": "Processo legislativo",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-8",
+     "codigo": "8",
+     "titulo": "Poder Judiciário",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-8-1",
+       "codigo": "8.1",
+       "titulo": "Disposições gerais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-8-2",
+       "codigo": "8.2",
+       "titulo": "Órgãos do Poder Judiciário",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-9",
+     "codigo": "9",
+     "titulo": "Funções essenciais à Justiça",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-con-10",
+     "codigo": "10",
+     "titulo": "Defesa do Estado e das instituições democráticas",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-10-1",
+       "codigo": "10.1",
+       "titulo": "Segurança pública",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-10-2",
+       "codigo": "10.2",
+       "titulo": "Organização da segurança pública",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-11",
+     "codigo": "11",
+     "titulo": "Ordem social",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-11-1",
+       "codigo": "11.1",
+       "titulo": "Base e objetivos da ordem social",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-11-2",
+       "codigo": "11.2",
+       "titulo": "Seguridade social",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-11-3",
+       "codigo": "11.3",
+       "titulo": "Meio ambiente",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-11-4",
+       "codigo": "11.4",
+       "titulo": "Família, criança, adolescente, idoso e índio",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-con-12",
+     "codigo": "12",
+     "titulo": "Lei Orgânica do Distrito Federal",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-con-12-1",
+       "codigo": "12.1",
+       "titulo": "Dos Fundamentos da Organização dos Poderes e do Distrito Federal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-12-2",
+       "codigo": "12.2",
+       "titulo": "Da Organização do Distrito Federal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-12-3",
+       "codigo": "12.3",
+       "titulo": "Da Organização dos Poderes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-12-4",
+       "codigo": "12.4",
+       "titulo": "Da Ordem Social e do Meio Ambiente",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-12-5",
+       "codigo": "12.5",
+       "titulo": "Da Segurança Pública",
+       "conferir": null
+      },
+      {
+       "id": "e2014-con-12-6",
+       "codigo": "12.6",
+       "titulo": "Da Polícia Civil",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-adm",
+   "nome": "Noções de Direito Administrativo",
+   "grupo": "gerais",
+   "conferir": {
+    "motivo": "Legislação: conferir a redação vigente em fonte oficial."
+   },
+   "temas": [
+    {
+     "id": "e2014-adm-1",
+     "codigo": "1",
+     "titulo": "Estado, Governo e Administração Pública",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-adm-1-1",
+       "codigo": "1.1",
+       "titulo": "Conceitos, elementos, poderes e organização",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-1-2",
+       "codigo": "1.2",
+       "titulo": "Natureza, fins e princípios",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-adm-2",
+     "codigo": "2",
+     "titulo": "Organização administrativa da União: administração direta e indireta",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-adm-3",
+     "codigo": "3",
+     "titulo": "Atos administrativos",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-adm-3-1",
+       "codigo": "3.1",
+       "titulo": "Conceitos, requisitos, elementos, pressupostos e classificação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-2",
+       "codigo": "3.2",
+       "titulo": "Fato e ato administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-3",
+       "codigo": "3.3",
+       "titulo": "Atos administrativos em espécie",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-4",
+       "codigo": "3.4",
+       "titulo": "O silêncio no direito administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-5",
+       "codigo": "3.5",
+       "titulo": "Cassação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-6",
+       "codigo": "3.6",
+       "titulo": "Revogação e anulação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-7",
+       "codigo": "3.7",
+       "titulo": "Processo administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-8",
+       "codigo": "3.8",
+       "titulo": "Fatos da administração pública: atos da administração pública e fatos administrativos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-9",
+       "codigo": "3.9",
+       "titulo": "Formação do ato administrativo: elementos, procedimento administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-10",
+       "codigo": "3.10",
+       "titulo": "Validade, eficácia e autoexecutoriedade do ato administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-11",
+       "codigo": "3.11",
+       "titulo": "Atos administrativos simples, complexos e compostos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-12",
+       "codigo": "3.12",
+       "titulo": "Atos administrativos unilaterais, bilaterais e multilaterais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-13",
+       "codigo": "3.13",
+       "titulo": "Atos administrativos gerais e individuais",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-14",
+       "codigo": "3.14",
+       "titulo": "Atos administrativos vinculados e discricionários",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-15",
+       "codigo": "3.15",
+       "titulo": "Mérito do ato administrativo, discricionariedade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-16",
+       "codigo": "3.16",
+       "titulo": "Ato administrativo inexistente",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-17",
+       "codigo": "3.17",
+       "titulo": "Teoria das nulidades no direito administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-18",
+       "codigo": "3.18",
+       "titulo": "Atos administrativos nulos e anuláveis",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-19",
+       "codigo": "3.19",
+       "titulo": "Vícios do ato administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-20",
+       "codigo": "3.20",
+       "titulo": "Teoria dos motivos determinantes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-3-21",
+       "codigo": "3.21",
+       "titulo": "Revogação, anulação e convalidação do ato administrativo",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-adm-4",
+     "codigo": "4",
+     "titulo": "Lei nº 8.429/1992 (sanções aplicáveis aos agentes públicos nos casos de enriquecimento ilícito; improbidade administrativa)",
+     "conferir": {
+      "motivo": "Indicado por você: reforma da improbidade (Lei 14.230/2021). Confirmar em fonte oficial antes de usar."
+     },
+     "subtemas": []
+    },
+    {
+     "id": "e2014-adm-5",
+     "codigo": "5",
+     "titulo": "Poderes administrativos",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-adm-5-1",
+       "codigo": "5.1",
+       "titulo": "Poder hierárquico",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-5-2",
+       "codigo": "5.2",
+       "titulo": "Poder disciplinar",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-5-3",
+       "codigo": "5.3",
+       "titulo": "Poder regulamentar",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-5-4",
+       "codigo": "5.4",
+       "titulo": "Poder de polícia",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-5-5",
+       "codigo": "5.5",
+       "titulo": "Uso e abuso do poder",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-adm-6",
+     "codigo": "6",
+     "titulo": "Controle e responsabilização da administração",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-adm-6-1",
+       "codigo": "6.1",
+       "titulo": "Controle administrativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-6-2",
+       "codigo": "6.2",
+       "titulo": "Controle judicial",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-6-3",
+       "codigo": "6.3",
+       "titulo": "Controle legislativo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-adm-6-4",
+       "codigo": "6.4",
+       "titulo": "Responsabilidade civil do Estado",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-ml",
+   "nome": "Medicina Legal",
+   "grupo": "especificos",
+   "conferir": null,
+   "temas": [
+    {
+     "id": "e2014-ml-1",
+     "codigo": "1",
+     "titulo": "Antropologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-1-a",
+       "codigo": "",
+       "titulo": "Identidade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-1-b",
+       "codigo": "",
+       "titulo": "Identificação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-1-c",
+       "codigo": "",
+       "titulo": "Identidades médico-legal e judiciária",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-2",
+     "codigo": "2",
+     "titulo": "Sexologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-2-a",
+       "codigo": "",
+       "titulo": "Himeneologia",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-2-b",
+       "codigo": "",
+       "titulo": "Diagnóstico da gravidez, parto e puerpério",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-2-c",
+       "codigo": "",
+       "titulo": "Exclusão médico-legal da paternidade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-2-d",
+       "codigo": "",
+       "titulo": "Infanticídio",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-2-e",
+       "codigo": "",
+       "titulo": "Sexualidade anômala e criminosa",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-3",
+     "codigo": "3",
+     "titulo": "Traumatologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-3-a",
+       "codigo": "",
+       "titulo": "Lesões por instrumentos contundentes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-b",
+       "codigo": "",
+       "titulo": "Lesões por instrumentos cortantes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-c",
+       "codigo": "",
+       "titulo": "Lesões por instrumentos perfurantes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-d",
+       "codigo": "",
+       "titulo": "Lesões por instrumentos perfurocortantes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-e",
+       "codigo": "",
+       "titulo": "Lesões por projéteis de arma de fogo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-f",
+       "codigo": "",
+       "titulo": "Lesões por explosões",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-g",
+       "codigo": "",
+       "titulo": "Lesões pela ação do calor",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-h",
+       "codigo": "",
+       "titulo": "Lesões pela ação do frio",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-i",
+       "codigo": "",
+       "titulo": "Lesões pela ação da radiação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-j",
+       "codigo": "",
+       "titulo": "Lesões pela ação da eletricidade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-3-k",
+       "codigo": "",
+       "titulo": "Lesões pela ação da pressão atmosférica",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-4",
+     "codigo": "4",
+     "titulo": "Asfixiologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-4-a",
+       "codigo": "",
+       "titulo": "Enforcamento",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-4-b",
+       "codigo": "",
+       "titulo": "Estrangulamento",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-4-c",
+       "codigo": "",
+       "titulo": "Esganadura",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-4-d",
+       "codigo": "",
+       "titulo": "Sufocação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-4-e",
+       "codigo": "",
+       "titulo": "Afogamento",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-5",
+     "codigo": "5",
+     "titulo": "Toxicologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-5-a",
+       "codigo": "",
+       "titulo": "Alimento, medicamento e veneno; espécies de veneno",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-5-b",
+       "codigo": "",
+       "titulo": "Vias de penetração e defesa orgânica",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-5-c",
+       "codigo": "",
+       "titulo": "Fatores que influenciam e modo de ação dos venenos",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-5-d",
+       "codigo": "",
+       "titulo": "Eliminação, sintomas e socorro",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-5-e",
+       "codigo": "",
+       "titulo": "Necropsia e perícia toxicológica",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-6",
+     "codigo": "6",
+     "titulo": "Tanatologia forense",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-6-a",
+       "codigo": "",
+       "titulo": "A vida e a morte",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-b",
+       "codigo": "",
+       "titulo": "Mortes anatômica, histológica, aparente, relativa, intermediária e real",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-c",
+       "codigo": "",
+       "titulo": "Sinais de morte real e diagnóstico da morte",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-d",
+       "codigo": "",
+       "titulo": "Inumação, exumação, cremação e embalsamamento",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-e",
+       "codigo": "",
+       "titulo": "Determinação da data da morte",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-f",
+       "codigo": "",
+       "titulo": "Putrefação e transformações especiais do cadáver",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-g",
+       "codigo": "",
+       "titulo": "Lesões intra vitam e post mortem",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-6-h",
+       "codigo": "",
+       "titulo": "Mortes súbita e agônica; sobrevida",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-7",
+     "codigo": "7",
+     "titulo": "Necropsia, inspeções interna e externa do cadáver",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-7-a",
+       "codigo": "",
+       "titulo": "Inspeção externa do cadáver",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-7-b",
+       "codigo": "",
+       "titulo": "Inspeção interna do cadáver",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-ml-8",
+     "codigo": "8",
+     "titulo": "Causas jurídicas da morte",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-ml-8-a",
+       "codigo": "",
+       "titulo": "Suicídio",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-8-b",
+       "codigo": "",
+       "titulo": "Homicídio",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-8-c",
+       "codigo": "",
+       "titulo": "Morte acidental",
+       "conferir": null
+      },
+      {
+       "id": "e2014-ml-8-d",
+       "codigo": "",
+       "titulo": "Diagnóstico comparado",
+       "conferir": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2014-pen",
+   "nome": "Noções de Direito Penal",
+   "grupo": "especificos",
+   "conferir": {
+    "motivo": "Legislação: conferir a redação vigente em fonte oficial."
+   },
+   "temas": [
+    {
+     "id": "e2014-pen-1",
+     "codigo": "1",
+     "titulo": "Aplicação da lei penal",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-pen-1-1",
+       "codigo": "1.1",
+       "titulo": "Princípios da legalidade e da anterioridade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-2",
+       "codigo": "1.2",
+       "titulo": "Lei penal no tempo e no espaço",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-3",
+       "codigo": "1.3",
+       "titulo": "Tempo e lugar do crime",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-4",
+       "codigo": "1.4",
+       "titulo": "Lei penal excepcional, especial e temporária",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-5",
+       "codigo": "1.5",
+       "titulo": "Territorialidade e extraterritorialidade da lei penal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-6",
+       "codigo": "1.6",
+       "titulo": "Contagem de prazo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-7",
+       "codigo": "1.7",
+       "titulo": "Interpretação da lei penal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-8",
+       "codigo": "1.8",
+       "titulo": "Analogia",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-1-9",
+       "codigo": "1.9",
+       "titulo": "Irretroatividade da lei penal",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-pen-2",
+     "codigo": "2",
+     "titulo": "Infração penal: elementos, espécies, sujeito ativo e sujeito passivo",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-3",
+     "codigo": "3",
+     "titulo": "O fato típico e seus elementos",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-pen-3-1",
+       "codigo": "3.1",
+       "titulo": "Crime consumado e tentado",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-3-2",
+       "codigo": "3.2",
+       "titulo": "Concurso de crimes",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-3-3",
+       "codigo": "3.3",
+       "titulo": "Ilicitude e causas de exclusão",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-3-4",
+       "codigo": "3.4",
+       "titulo": "Punibilidade",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-3-5",
+       "codigo": "3.5",
+       "titulo": "Excesso punível",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pen-3-6",
+       "codigo": "3.6",
+       "titulo": "Culpabilidade (elementos e causas de exclusão)",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-pen-4",
+     "codigo": "4",
+     "titulo": "Imputabilidade penal",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-5",
+     "codigo": "5",
+     "titulo": "Concurso de pessoas",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-6",
+     "codigo": "6",
+     "titulo": "Crimes contra a pessoa",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-7",
+     "codigo": "7",
+     "titulo": "Crimes contra o patrimônio",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-8",
+     "codigo": "8",
+     "titulo": "Crimes contra a dignidade sexual",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-9",
+     "codigo": "9",
+     "titulo": "Crimes contra a fé pública",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-10",
+     "codigo": "10",
+     "titulo": "Crimes contra a administração pública",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-11",
+     "codigo": "11",
+     "titulo": "Lei nº 11.343/2006 (tráfico ilícito e uso indevido de substâncias entorpecentes)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-12",
+     "codigo": "12",
+     "titulo": "Lei nº 12.850/2013 (crime organizado)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-13",
+     "codigo": "13",
+     "titulo": "Lei nº 8.072/1990 (crimes hediondos)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-14",
+     "codigo": "14",
+     "titulo": "Lei nº 7.716/1989 (crimes resultantes de preconceitos de raça ou de cor)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-15",
+     "codigo": "15",
+     "titulo": "Lei nº 9.455/1997 (crimes de tortura)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-16",
+     "codigo": "16",
+     "titulo": "Lei nº 9.605/1998 (crimes contra o meio ambiente)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-17",
+     "codigo": "17",
+     "titulo": "Lei nº 10.826/2003 (Estatuto do Desarmamento)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-18",
+     "codigo": "18",
+     "titulo": "Lei nº 8.069/1990 (Estatuto da Criança e do Adolescente)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-19",
+     "codigo": "19",
+     "titulo": "Lei nº 9.503/1997 (crimes de trânsito, Código de Trânsito Brasileiro)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-20",
+     "codigo": "20",
+     "titulo": "Lei nº 11.340/2006 (violência doméstica e familiar contra a mulher, Lei Maria da Penha)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-21",
+     "codigo": "21",
+     "titulo": "Decreto-Lei nº 3.688/1941 (Lei das Contravenções Penais)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-22",
+     "codigo": "22",
+     "titulo": "Lei nº 4.898/1965 (abuso de autoridade)",
+     "conferir": {
+      "motivo": "Indicado por você: nova lei de abuso de autoridade (Lei 13.869/2019). Confirmar em fonte oficial antes de usar."
+     },
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pen-23",
+     "codigo": "23",
+     "titulo": "Disposições constitucionais aplicáveis ao Direito Penal",
+     "conferir": null,
+     "subtemas": []
+    }
+   ]
+  },
+  {
+   "id": "e2014-pp",
+   "nome": "Noções de Direito Processual Penal",
+   "grupo": "especificos",
+   "conferir": {
+    "motivo": "Legislação: conferir a redação vigente em fonte oficial."
+   },
+   "temas": [
+    {
+     "id": "e2014-pp-1",
+     "codigo": "1",
+     "titulo": "Inquérito policial",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-pp-1-1",
+       "codigo": "1.1",
+       "titulo": "Histórico, natureza, conceito, finalidade, características, fundamento, titularidade, grau de cognição, valor probatório, formas de instauração, notitia criminis, delatio criminis, procedimentos investigativos, indiciamento, garantias do investigado",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-1-2",
+       "codigo": "1.2",
+       "titulo": "Conclusão, prazos",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-pp-2",
+     "codigo": "2",
+     "titulo": "Prova",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-pp-2-1",
+       "codigo": "2.1",
+       "titulo": "Exame do corpo de delito e perícias em geral",
+       "conferir": {
+        "motivo": "Indicado por você: cadeia de custódia no CPP (Lei 13.964/2019). Confirmar em fonte oficial antes de usar."
+       }
+      },
+      {
+       "id": "e2014-pp-2-2",
+       "codigo": "2.2",
+       "titulo": "Interrogatório do acusado",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-3",
+       "codigo": "2.3",
+       "titulo": "Confissão",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-4",
+       "codigo": "2.4",
+       "titulo": "Qualificação e oitiva do ofendido",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-5",
+       "codigo": "2.5",
+       "titulo": "Testemunhas",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-6",
+       "codigo": "2.6",
+       "titulo": "Reconhecimento de pessoas e coisas",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-7",
+       "codigo": "2.7",
+       "titulo": "Acareação",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-8",
+       "codigo": "2.8",
+       "titulo": "Documentos de prova",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-9",
+       "codigo": "2.9",
+       "titulo": "Indícios",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-2-10",
+       "codigo": "2.10",
+       "titulo": "Busca e apreensão",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-pp-3",
+     "codigo": "3",
+     "titulo": "Restrição de liberdade",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-pp-3-1",
+       "codigo": "3.1",
+       "titulo": "Prisão em flagrante",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-3-2",
+       "codigo": "3.2",
+       "titulo": "Prisão preventiva",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-3-3",
+       "codigo": "3.3",
+       "titulo": "Lei nº 7.960/1989 (prisão temporária)",
+       "conferir": null
+      },
+      {
+       "id": "e2014-pp-3-4",
+       "codigo": "3.4",
+       "titulo": "Alterações da Lei nº 12.403/2011",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-pp-4",
+     "codigo": "4",
+     "titulo": "Lei nº 9.296/1996 (interceptação telefônica)",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-pp-5",
+     "codigo": "5",
+     "titulo": "Disposições constitucionais aplicáveis ao Direito Processual Penal",
+     "conferir": null,
+     "subtemas": []
+    }
+   ]
+  },
+  {
+   "id": "e2014-cri",
+   "nome": "Noções de Criminalística",
+   "grupo": "especificos",
+   "conferir": null,
+   "temas": [
+    {
+     "id": "e2014-cri-1",
+     "codigo": "1",
+     "titulo": "Histórico e doutrina da Criminalística",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-cri-2",
+     "codigo": "2",
+     "titulo": "Postulados da Criminalística",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-cri-3",
+     "codigo": "3",
+     "titulo": "Noções e princípios da Criminalística",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-cri-4",
+     "codigo": "4",
+     "titulo": "Tipos de provas",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-cri-4-a",
+       "codigo": "",
+       "titulo": "Prova confessional",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-4-b",
+       "codigo": "",
+       "titulo": "Prova testemunhal",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-4-c",
+       "codigo": "",
+       "titulo": "Prova documental",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-4-d",
+       "codigo": "",
+       "titulo": "Prova pericial",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-cri-5",
+     "codigo": "5",
+     "titulo": "Métodos da Criminalística",
+     "conferir": null,
+     "subtemas": []
+    },
+    {
+     "id": "e2014-cri-6",
+     "codigo": "6",
+     "titulo": "Corpo de delito: conceito",
+     "conferir": {
+      "motivo": "Indicado por você: cadeia de custódia no CPP (Lei 13.964/2019). Confirmar em fonte oficial antes de usar."
+     },
+     "subtemas": []
+    },
+    {
+     "id": "e2014-cri-7",
+     "codigo": "7",
+     "titulo": "Classificação dos locais de crime",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-cri-7-1",
+       "codigo": "7.1",
+       "titulo": "Quanto à natureza do fato",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-7-2",
+       "codigo": "7.2",
+       "titulo": "Quanto à natureza da área: local de crime interno e local de crime externo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-7-3",
+       "codigo": "7.3",
+       "titulo": "Quanto à divisão: local mediato, imediato e relacionado",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-7-4",
+       "codigo": "7.4",
+       "titulo": "Quanto à preservação: idôneo e inidôneo",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-7-5",
+       "codigo": "7.5",
+       "titulo": "Isolamento de local",
+       "conferir": {
+        "motivo": "Indicado por você: cadeia de custódia no CPP (Lei 13.964/2019). Confirmar em fonte oficial antes de usar."
+       }
+      }
+     ]
+    },
+    {
+     "id": "e2014-cri-8",
+     "codigo": "8",
+     "titulo": "Documentos criminalísticos",
+     "conferir": null,
+     "subtemas": [
+      {
+       "id": "e2014-cri-8-a",
+       "codigo": "",
+       "titulo": "Auto",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-8-b",
+       "codigo": "",
+       "titulo": "Laudo pericial",
+       "conferir": null
+      },
+      {
+       "id": "e2014-cri-8-c",
+       "codigo": "",
+       "titulo": "Parecer criminalístico",
+       "conferir": null
+      }
+     ]
+    },
+    {
+     "id": "e2014-cri-9",
+     "codigo": "9",
+     "titulo": "Finalidade da Criminalística: constatação do fato, verificação dos meios e dos modos e possível indicação da autoria",
+     "conferir": null,
+     "subtemas": []
+    }
+   ]
+  }
+ ]
+}

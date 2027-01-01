@@ -1,0 +1,16 @@
+{
+  "name": "estudo-pcdf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "App pessoal de estudos para Perito Médico-Legista da PCDF (artefato Claude)",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "fumaca": "node scripts/fumaca.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "seed": "node scripts/seed-edital.mjs"
+  },
+  "devDependencies": {
+    "ts-fsrs": "5.4.2"
+  }
+}

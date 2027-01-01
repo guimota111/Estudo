@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudos PCDF</title>
+<meta name="claude:search" content="App pessoal de estudos para concurso, em português. Reúne plano do dia, cronograma semanal e mensal, cronômetro de sessões, árvore do edital com estados de cada tema, repetição espaçada, estatísticas de tempo e backup. Painel com menu lateral no computador e barra inferior no celular, em tema claro ou escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <nav id="lateral" class="lateral" aria-label="Seções"></nav>
+  <div class="coluna">
+    <header id="topo" class="topo"></header>
+    <div id="avisos" class="avisos-globais"></div>
+    <main id="vista" class="vista" tabindex="-1">
+      <p class="carregando">Carregando…</p>
+    </main>
+  </div>
+  <nav id="inferior" class="inferior" aria-label="Seções"></nav>
+</div>
+<div id="torradas" class="torradas" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
