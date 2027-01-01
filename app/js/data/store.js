@@ -199,6 +199,8 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     temas: () => lista('temas'),
     agenda: () => lista('agenda'),
     cadernos: () => lista('cadernos'),
+    materiais: () => lista('materiais'),
+    confusoes: () => estado.colecoes.config.confusoes?.pares || [],
     sessoes: () => [...estado.sessoes.values()],
     questoes: () => [...estado.questoes.values()],
     tentativas: () => [...estado.tentativasPorDia.values()].flatMap((d) => d.itens || []),
@@ -233,6 +235,9 @@ export function criarStore(adaptador, { agora = () => new Date() } = {}) {
     salvarDisciplina: (d) => gravar('disciplinas', d.id, d),
     salvarEdital: (e) => gravar('editais', e.id, e),
     salvarAgenda: (a) => gravar('agenda', a.id, a),
+    salvarMaterial: (m) => gravar('materiais', m.id, m),
+    apagarMaterial: (id) => apagar('materiais', id),
+    salvarConfusoes: (pares) => gravar('config', 'confusoes', { pares }),
     apagarAgenda: (id) => apagar('agenda', id),
 
     async salvarSessao(sessao, mesAnterior = null) {

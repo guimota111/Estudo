@@ -10,6 +10,7 @@ import { fecharSessao, novoId } from '../core/sessao.js';
 import { duracaoMin, dataBR } from '../core/tempo.js';
 import { ROTULO_ESTADO } from '../core/estados.js';
 import { pedirTexto, obterIA } from './ia.js';
+import { adicionarPar } from '../core/geracao.js';
 
 export const filtro = { origem: '', disciplinaId: '', cadernoId: '', temaIds: [], quantidade: 10, soVencidas: false };
 const ui = { resposta: null, ultimoResumo: null, explicando: false, ocupado: false };
@@ -223,13 +224,25 @@ function cartaoPergunta(app, d, t, q) {
       h('span', { class: 'rotulo' }, 'Por que você errou?'),
       h('div', { class: 'fila' }, MOTIVOS.map((m) => h('button', { class: ['botao', r.motivo === m ? 'primario' : ''], type: 'button', 'aria-pressed': String(r.motivo === m), onclick: () => escolherMotivo(app, m) }, ROTULO_MOTIVO[m])))));
   }
+  if (r.motivo === 'confundi' && (q.temas || []).length) {
+    corpo.push(h('div', { class: 'fila' },
+      h('span', { class: 'suave pequeno' }, 'Confundiu com outro tema? Marcar o par faz os dois serem intercalados nas revisões.'),
+      h('button', { class: 'botao pequeno', type: 'button', onclick: async () => {
+        const escolhidos = await escolherTemas(app, [], { titulo: 'Com qual tema você confundiu?' });
+        if (!escolhidos) return;
+        let pares = app.store.confusoes();
+        for (const id of escolhidos) pares = adicionarPar(pares, q.temas[0], id, app.agora());
+        if (pares !== app.store.confusoes()) tentar(() => app.store.salvarConfusoes(pares), 'Par marcado como "confundo".');
+      } }, 'Marcar o par')));
+  }
   if (t.volta) corpo.push(h('p', { class: 'suave pequeno' }, 'Esta questão volta daqui a pouco, nesta mesma sessão, até você acertar.'));
   corpo.push(h('div', { class: 'fila entre' },
     h('div', { class: 'fila' },
       h('button', { class: 'botao pequeno', type: 'button', 'aria-pressed': String(Boolean(q.marcada)), onclick: () => tentar(() => app.store.salvarQuestao(marcarQuestao(q, !q.marcada, app.agora(), d.cfg)), q.marcada ? 'Marca removida.' : 'Marcada para revisar.') }, q.marcada ? '★ Marcada' : '☆ Marcar para revisar'),
       h('button', { class: 'botao pequeno', type: 'button', onclick: async () => {
         if (await confirmar('Marcar como suspeita?', 'A questão sai dos treinos até você revisar o enunciado ou o gabarito no Banco.', { rotulo: 'Marcar como suspeita' })) tentar(() => app.store.salvarQuestao({ ...q, situacao: 'suspeita' }), 'Questão marcada como suspeita.');
-      } }, 'Questão com problema')),
+      } }, 'Questão com problema'),
+      q.origem === 'ia' && (q.trechosFonte || []).length && iaDisponivel !== false ? h('button', { class: 'botao pequeno', type: 'button', onclick: () => app.contestar(q) }, 'Contestar') : null),
     h('button', { class: 'botao grande primario', type: 'button', disabled: precisaMotivo, title: precisaMotivo ? 'Escolha o motivo do erro' : null, onclick: () => avancar(app) }, fim ? 'Ver resultado' : 'Próxima')));
   return h('section', { class: 'cartao pilha' }, corpo);
 }

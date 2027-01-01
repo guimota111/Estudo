@@ -7,7 +7,7 @@ import { montarBackup, planoDeRestauracao, validarBackup } from '../core/backup.
  * - tentativas/<mês>/dias: um documento por dia, com as tentativas do dia;
  * - cadernos/<caderno>/questoes: uma questão por documento (um caderno por prova importada, por exemplo).
  */
-export const COLECOES_FIXAS = ['config', 'editais', 'disciplinas', 'temas', 'agenda', 'sessoes', 'tentativas', 'cadernos'];
+export const COLECOES_FIXAS = ['config', 'editais', 'disciplinas', 'temas', 'agenda', 'sessoes', 'tentativas', 'cadernos', 'materiais'];
 export const SUBCOLECOES = { sessoes: 'itens', tentativas: 'dias', cadernos: 'questoes' };
 export const colecaoDoMes = (mes) => `sessoes/${mes}/itens`;
 export const colecaoDeTentativas = (mes) => `tentativas/${mes}/dias`;
@@ -35,6 +35,9 @@ export async function exportarBackup(adaptador, opcoes = {}) {
   const arquivos = [];
   for (const c of Object.values(colecoes.cadernos || {})) {
     for (const campo of ['provaAssetId', 'gabaritoAssetId']) if (c[campo]) arquivos.push({ id: c[campo], de: `cadernos/${c.id}`, campo });
+  }
+  for (const m of Object.values(colecoes.materiais || {})) {
+    for (const campo of ['originalAssetId', 'textoAssetId']) if (m[campo]) arquivos.push({ id: m[campo], de: `materiais/${m.id}`, campo });
   }
   return montarBackup(colecoes, { ...opcoes, arquivos, esquema: colecoes.config?.meta?.esquema ?? opcoes.esquema });
 }

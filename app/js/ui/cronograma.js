@@ -156,7 +156,7 @@ export function render(app) {
   const primeiro = d.cfg.inicioSemana;
   if (!ui.inicio) ui.inicio = inicioDaSemana(d.hoje, primeiro);
   if (!ui.mes) ui.mes = mesDe(d.hoje);
-  const simulacao = planejarPeriodo({ hoje: d.hoje, dias: HORIZONTE_SIMULADO, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitosHoje: d.feitoHoje, agenda: d.agenda, erros: questoesParaRefazer(d.questoes, d.hoje) });
+  const simulacao = planejarPeriodo({ hoje: d.hoje, dias: HORIZONTE_SIMULADO, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitosHoje: d.feitoHoje, agenda: d.agenda, erros: questoesParaRefazer(d.questoes, d.hoje), confusoes: d.confusoes });
   const semana = ui.modo === 'semana';
   const titulo = semana ? `${dataBR(ui.inicio)} a ${dataBR(somarDias(ui.inicio, 6), true)}` : nomeMes(ui.mes);
   const andar = (n) => { if (semana) ui.inicio = somarDias(ui.inicio, 7 * n); else ui.mes = somarMeses(ui.mes, n); app.redesenhar(); };

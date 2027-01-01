@@ -209,14 +209,9 @@ function linhaConferencia(app, d, q) {
         h('button', { class: 'botao pequeno', type: 'button', onclick: async () => { const r = await escolherTemas(app, q.temas); if (r) { q.temas = r; q.temaDaIA = false; app.redesenhar(); } } }, 'Temas'))));
 }
 
-async function enviarParaAssets(texto) {
-  if (!texto || !texto.trim()) return null;
-  try {
-    const assets = window.claude?.use ? await window.claude.use('assets') : null;
-    if (!assets) return null;
-    const r = await assets.upload(new Blob([texto], { type: 'text/plain' }), { type: 'text/plain' });
-    return r.id;
-  } catch (e) { return null; }
+async function enviarParaAssets(app, texto) {
+  if (!texto || !texto.trim() || !app.arquivos.disponivel) return null;
+  try { return await app.arquivos.guardar(new Blob([texto], { type: 'text/plain' }), 'text/plain'); } catch (e) { return null; }
 }
 
 async function salvar(app, aoSalvar) {
@@ -249,7 +244,7 @@ async function salvar(app, aoSalvar) {
   imp.salvando = { feito: 0, total: docs.length };
   app.redesenhar();
   try {
-    const [provaAssetId, gabaritoAssetId] = [await enviarParaAssets(imp.prova.texto), await enviarParaAssets(imp.gabarito.texto)];
+    const [provaAssetId, gabaritoAssetId] = [await enviarParaAssets(app, imp.prova.texto), await enviarParaAssets(app, imp.gabarito.texto)];
     await app.store.salvarCaderno({
       id: cadernoId, nome: m.nome.trim(), tipo: 'prova', banca: m.banca.trim(), orgao: m.orgao.trim(), cargo: m.cargo.trim(), ano, formato: m.formato,
       total: docs.length, separadoPor: imp.separadoPor, provaAssetId, gabaritoAssetId, criadoEm: app.agora().toISOString(),

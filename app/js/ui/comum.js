@@ -19,6 +19,8 @@ export function dados(app) {
     cfg, hoje, temas, disciplinas, sessoes, questoes,
     questaoPorId: new Map(questoes.map((q) => [q.id, q])),
     cadernos: st.cadernos(),
+    materiais: st.materiais(),
+    confusoes: st.confusoes(),
     treino: st.treino(),
     agenda: st.agenda(),
     editais: st.editais(),

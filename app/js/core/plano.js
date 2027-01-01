@@ -91,7 +91,7 @@ function numero(n) {
  * Ordem: itens fixados por você, revisões vencidas (até o teto), erros recentes,
  * tema novo por prioridade e, com o tempo restante, recuperação intercalada.
  */
-export function montarPlanoDoDia({ hoje, dia = hoje, temas, disciplinas, cfg, minutosFeitos = 0, agenda = [], erros = [] }) {
+export function montarPlanoDoDia({ hoje, dia = hoje, temas, disciplinas, cfg, minutosFeitos = 0, agenda = [], erros = [], confusoes = [] }) {
   const ctx = { ...preparar({ temas, disciplinas, cfg, hoje }), hoje };
   const disponivel = minutosDisponiveis(dia, cfg);
   const orcamento = Math.max(0, Math.floor(disponivel - minutosFeitos));
@@ -191,7 +191,16 @@ export function montarPlanoDoDia({ hoje, dia = hoje, temas, disciplinas, cfg, mi
       porDisc.set(t.disciplinaId, grupo);
     }
     let melhor = null;
-    for (const [discId, grupo] of porDisc) {
+    // Pares que você marcou como "confundo" têm preferência, se os dois temas já foram estudados.
+    const disponiveis = new Map([...porDisc.values()].flat().map((t) => [t.id, t]));
+    for (const par of confusoes) {
+      const a = disponiveis.get(par.a), b = disponiveis.get(par.b);
+      if (!a || !b || a.disciplinaId !== b.disciplinaId) continue;
+      const peso = ctx.pesos.get(a.disciplinaId)?.peso ?? 0;
+      const valor = peso * 2; // acima de qualquer conjunto comum da mesma disciplina
+      if (!melhor || valor > melhor.valor) melhor = { discId: a.disciplinaId, conjunto: [a, b], valor, par: true };
+    }
+    if (!melhor) for (const [discId, grupo] of porDisc) {
       if (grupo.length < 2) continue;
       // Preferir irmãos (mesmo tema-pai): são os mais confundíveis.
       const porPai = new Map();
@@ -213,7 +222,7 @@ export function montarPlanoDoDia({ hoje, dia = hoje, temas, disciplinas, cfg, mi
       incluir({
         chave: `intercalada:${melhor.discId}`, tipo: 'questoes', temaIds: melhor.conjunto.map((t) => t.id),
         disciplinaId: melhor.discId, minutos: Math.min(resta, p.minutosQuestoes * 2), intercalada: true,
-        motivo: `recuperação intercalada de temas parecidos de ${ctx.discPorId.get(melhor.discId).nome}`,
+        motivo: melhor.par ? 'par que você marcou como "confundo": compare os dois' : `recuperação intercalada de temas parecidos de ${ctx.discPorId.get(melhor.discId).nome}`,
       });
     }
   }
@@ -232,7 +241,7 @@ export function montarPlanoDoDia({ hoje, dia = hoje, temas, disciplinas, cfg, mi
  * no dia e estima a próxima revisão; serve para o Cronograma e para replanejar após faltas.
  * É uma estimativa, não uma previsão exata.
  */
-export function planejarPeriodo({ hoje, dias = 7, temas, disciplinas, cfg, minutosFeitosHoje = 0, agenda = [], erros = [] }) {
+export function planejarPeriodo({ hoje, dias = 7, temas, disciplinas, cfg, minutosFeitosHoje = 0, agenda = [], erros = [], confusoes = [] }) {
   let simulados = (temas || []).map((t) => ({ ...t }));
   const saida = [];
   for (let i = 0; i < dias; i++) {
@@ -240,7 +249,7 @@ export function planejarPeriodo({ hoje, dias = 7, temas, disciplinas, cfg, minut
     const plano = montarPlanoDoDia({
       hoje, dia, temas: simulados, disciplinas, cfg,
       minutosFeitos: i === 0 ? minutosFeitosHoje : 0,
-      agenda, erros: i === 0 ? erros : [],
+      agenda, erros: i === 0 ? erros : [], confusoes,
     });
     saida.push(plano);
     const h = horizonte(dia, cfg);

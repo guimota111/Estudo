@@ -4,6 +4,7 @@ import { dados, escolherTemas, tituloDosTemas } from './comum.js';
 import { tentar } from './acoes.js';
 import * as treino from './treino.js';
 import * as importar from './importar.js';
+import * as gerar from './gerar.js';
 import { novaQuestao, validarQuestao, incompleta, treinavel, marcarQuestao, alertaLegislacao, FORMATOS, ROTULO_FORMATO, ORIGENS, ROTULO_ORIGEM, SITUACOES, ROTULO_SITUACAO, ROTULO_CONFIANCA, LETRAS } from '../core/questoes.js';
 import { novoId } from '../core/sessao.js';
 import { dataBR } from '../core/tempo.js';
@@ -178,9 +179,15 @@ function abaBanco(app, d) {
 
 export function render(app) {
   const d = dados(app);
-  const abas = segmentado([{ valor: 'treinar', rotulo: 'Treinar' }, { valor: 'banco', rotulo: 'Banco' }, { valor: 'importar', rotulo: 'Importar prova' }], ui.aba, (v) => { ui.aba = v; app.redesenhar(); }, 'Seção de questões');
+  const nRascunhos = gerar.contarRascunhos(d);
+  const abas = segmentado([
+    { valor: 'treinar', rotulo: 'Treinar' }, { valor: 'banco', rotulo: 'Banco' }, { valor: 'importar', rotulo: 'Importar prova' },
+    { valor: 'gerar', rotulo: 'Gerar com IA' }, { valor: 'rascunhos', rotulo: `Rascunhos (${nRascunhos})` },
+  ], ui.aba, (v) => { ui.aba = v; app.ir('questoes'); }, 'Seção de questões');
   let conteudo;
   if (ui.aba === 'banco') conteudo = abaBanco(app, d);
+  else if (ui.aba === 'gerar') conteudo = gerar.renderGerar(app);
+  else if (ui.aba === 'rascunhos') conteudo = gerar.renderRascunhos(app);
   else if (ui.aba === 'importar') conteudo = importar.render(app, { aoSalvar: (cadernoId) => { ui.aba = 'banco'; ui.cadernoId = cadernoId; ui.situacao = ''; ui.origem = ''; ui.busca = ''; app.redesenhar(); } });
   else conteudo = treino.render(app);
   return h('div', { class: 'pilha' }, abas, conteudo);

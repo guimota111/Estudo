@@ -2,6 +2,7 @@
 import { h, icone, limpar, haDialogoAberto, aoFecharDialogo } from './ui/dom.js';
 import { criarStore } from './data/store.js';
 import { adaptadorDb, adaptadorMemoria } from './data/adaptadores.js';
+import { criarArquivos } from './data/arquivos.js';
 import { decorridoMin } from './core/sessao.js';
 import * as hoje from './ui/hoje.js';
 import * as cronograma from './ui/cronograma.js';
@@ -9,7 +10,8 @@ import * as sessao from './ui/sessao.js';
 import * as edital from './ui/edital.js';
 import * as estatisticas from './ui/estatisticas.js';
 import * as configuracoes from './ui/configuracoes.js';
-import * as futuras from './ui/futuras.js';
+import * as biblioteca from './ui/biblioteca.js';
+import * as gerar from './ui/gerar.js';
 import * as questoes from './ui/questoes.js';
 
 const ROTAS = [
@@ -17,7 +19,7 @@ const ROTAS = [
   { id: 'cronograma', rotulo: 'Cronograma', vista: cronograma },
   { id: 'sessao', rotulo: 'Sessão', vista: sessao },
   { id: 'edital', rotulo: 'Edital', vista: edital },
-  { id: 'biblioteca', rotulo: 'Biblioteca', vista: futuras.biblioteca },
+  { id: 'biblioteca', rotulo: 'Biblioteca', vista: biblioteca },
   { id: 'questoes', rotulo: 'Questões', vista: questoes },
   { id: 'estatisticas', rotulo: 'Estatísticas', vista: estatisticas },
   { id: 'configuracoes', rotulo: 'Configurações', vista: configuracoes },
@@ -134,6 +136,10 @@ function desenhar(forcar = false) {
     conteudo = h('div', { class: 'aviso critico' }, `Esta tela falhou ao abrir: ${e.message}`);
   }
   limpar(el.vista).append(...[conteudo].flat().filter(Boolean));
+  // Sugestões para o campo "Material" das sessões: os títulos da biblioteca.
+  let sugestoes = document.getElementById('lista-materiais');
+  if (!sugestoes) { sugestoes = h('datalist', { id: 'lista-materiais' }); document.body.append(sugestoes); }
+  sugestoes.replaceChildren(...app.store.materiais().filter((m) => m.situacao !== 'arquivado').map((m) => h('option', { value: m.titulo })));
   el.vista.scrollTop = forcar ? 0 : rolagem;
 }
 
@@ -158,6 +164,7 @@ async function iniciar() {
     app.modoLocal = true;
   }
   clearTimeout(demora);
+  app.arquivos = await criarArquivos({ local: app.modoLocal });
   app.store = criarStore(adaptador, { agora: app.agora });
   app.store.aoMudar(() => desenhar(false));
   app.rota = rotaAtual();
@@ -176,6 +183,14 @@ async function iniciar() {
     diaVisto = dia;
   }, 1000);
   if (app.rota === 'estatisticas') app.store.carregarHistorico();
+  // Atalhos entre telas, para os módulos não dependerem uns dos outros.
+  app.abrirMaterial = (materialId, trechoId = null) => biblioteca.abrirMaterial(app, materialId, trechoId);
+  app.abrirGerador = () => { questoes.ui.aba = 'gerar'; app.ir('questoes'); };
+  app.abrirRascunhos = () => { questoes.ui.aba = 'rascunhos'; gerar.revisao.indice = 0; app.ir('questoes'); };
+  app.editarQuestao = (q) => questoes.editarQuestao(app, q);
+  app.autoexplicar = (temaId, outroId = null) => gerar.autoexplicar(app, temaId, outroId);
+  app.contestar = (q) => gerar.contestar(app, q);
+  gerar.registrarAtalhos(app, () => app.rota === 'questoes' && questoes.ui.aba === 'rascunhos');
   window.__app = app;
   // Numa atualização do app com a página aberta, o rascunho da próxima sessão é mantido.
   try {

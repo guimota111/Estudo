@@ -6,6 +6,8 @@ import { ESTADOS, ROTULO_ESTADO, mudarEstadoManual, avaliarConsolidacao } from '
 import { TIPOS, ROTULO_TIPO } from '../core/stats.js';
 import { NOME_NOTA } from '../core/fsrs.js';
 import { diaSP, horaSP, dataBR, duracaoBR, instanteSP, paraData, MS_MIN } from '../core/tempo.js';
+import { materiaisDoTema } from '../core/biblioteca.js';
+import { adicionarPar, removerPar, paresDoTema } from '../core/geracao.js';
 
 const OPCOES_TIPO = TIPOS.map((t) => ({ valor: t, rotulo: ROTULO_TIPO[t] }));
 
@@ -179,7 +181,7 @@ export async function dialogoSessao(app, { sessao = null, tipo = 'teoria', temaI
     h('div', { class: 'pilha-curta' }, h('span', { class: 'rotulo' }, 'Tipo'), segmentado(OPCOES_TIPO, f.tipo, (v) => { f.tipo = v; desenharTemas(); }, 'Tipo de sessão')),
     h('div', { class: 'pilha-curta' }, h('span', { class: 'rotulo' }, 'Temas'), etiquetas,
       h('div', null, h('button', { type: 'button', class: 'botao pequeno', onclick: async () => { const r = await escolherTemas(app, f.temaIds); if (r) { f.temaIds = r; desenharTemas(); } } }, 'Escolher temas'))),
-    campo('Material', h('input', { type: 'text', id: 'man-material', value: f.material, placeholder: 'Livro, aula, PDF…', oninput: (e) => { f.material = e.target.value; } })),
+    campo('Material', h('input', { type: 'text', id: 'man-material', value: f.material, placeholder: 'Livro, aula, PDF…', list: 'lista-materiais', oninput: (e) => { f.material = e.target.value; } })),
     campo('Notas', h('textarea', { id: 'man-notas', rows: 2, oninput: (e) => { f.notas = e.target.value; } }, f.notas)),
     caixaResultados,
     editando ? h('p', { class: 'pequeno suave' }, 'Editar muda o tempo e os detalhes. Estados e revisões já registrados nos temas não são refeitos.') : null,
@@ -219,6 +221,39 @@ export async function apagarSessao(app, sessao) {
   if (ok) await tentar(() => app.store.apagarSessao(sessao), 'Sessão apagada.');
 }
 
+/** Parte do diálogo do tema: materiais ligados, pares "confundo" e autoexplicação. */
+function blocoMaterialEConfusoes(app, d, tema) {
+  const fechar = (e) => e.currentTarget.closest('dialog').close();
+  const materiais = materiaisDoTema(d.materiais, tema.id);
+  const confundidos = paresDoTema(d.confusoes, tema.id).filter((id) => d.temaPorId.has(id));
+  const ultima = (tema.explicacoes || []).at(-1);
+  return h('div', { class: 'pilha' },
+    h('div', { class: 'pilha-curta' },
+      h('h3', null, `Material deste tema (${materiais.length})`),
+      materiais.length ? h('div', { class: 'fila' }, materiais.slice(0, 6).map((m) => h('button', { class: 'botao pequeno', type: 'button', onclick: (e) => { fechar(e); app.abrirMaterial(m.id); } }, m.titulo)))
+        : h('p', { class: 'suave pequeno' }, 'Nenhum material ligado. Na Biblioteca, ligue o material ou trechos a este tema.'),
+      h('p', { class: 'suave pequeno' }, 'Abrir o material é leitura. Só conta como revisão o que você recupera antes: recordar de memória ou responder questões.')),
+    h('div', { class: 'pilha-curta' },
+      h('h3', null, 'Confundo com'),
+      confundidos.length ? h('div', { class: 'etiquetas' }, confundidos.map((id) => h('span', { class: 'etiqueta' },
+        h('span', null, d.temaPorId.get(id).titulo),
+        h('button', { type: 'button', title: 'Diferenciar os dois com as minhas palavras', onclick: (e) => { fechar(e); app.autoexplicar(tema.id, id); } }, 'diferenciar'),
+        h('button', { type: 'button', 'aria-label': `Desfazer o par com ${d.temaPorId.get(id).titulo}`, onclick: (e) => { fechar(e); tentar(() => app.store.salvarConfusoes(removerPar(app.store.confusoes(), tema.id, id)), 'Par desfeito.'); } }, '×'))))
+        : h('p', { class: 'suave pequeno' }, 'Nenhum par marcado. Marque os temas que você troca entre si: eles passam a ser intercalados e podem virar questões de comparação.'),
+      h('div', null, h('button', { class: 'botao pequeno', type: 'button', onclick: async (e) => {
+        fechar(e);
+        const r = await escolherTemas(app, [], { titulo: `Temas que você confunde com "${tema.titulo}"` });
+        if (!r) return;
+        let pares = app.store.confusoes();
+        for (const id of r) pares = adicionarPar(pares, tema.id, id, app.agora());
+        if (pares !== app.store.confusoes()) tentar(() => app.store.salvarConfusoes(pares), 'Par marcado como "confundo".');
+      } }, 'Marcar tema que confundo'))),
+    h('div', { class: 'pilha-curta' },
+      h('h3', null, 'Autoexplicação'),
+      h('p', { class: 'suave pequeno' }, ultima ? `Última em ${dataBR(diaSP(ultima.em), true)}${ultima.lacunas != null ? `: ${ultima.lacunas} lacunas e ${ultima.erros} erros apontados` : ' (sem comparação com o material)'}.` : 'Explique o tema com as suas palavras; a IA compara com o material da biblioteca e aponta lacunas.'),
+      h('div', null, h('button', { class: 'botao pequeno', type: 'button', onclick: (e) => { fechar(e); app.autoexplicar(tema.id); } }, 'Explicar com as minhas palavras'))));
+}
+
 /** Detalhes de um tema: estado (com mudança manual), consolidação, histórico e revisões. */
 export async function dialogoTema(app, temaId) {
   const d = dados(app);
@@ -249,6 +284,7 @@ export async function dialogoTema(app, temaId) {
           h('td', null, { pos_teoria: 'após a teoria', questoes: 'questões', recordacao: 'de memória' }[r.modo] || r.modo),
           h('td', { class: 'n' }, r.total ? `${r.acertos}/${r.total} (${Math.round(r.pct)}%)` : `cerca de ${Math.round(r.pct)}%`),
           h('td', null, NOME_NOTA[r.nota] || '')))))) : h('p', { class: 'suave' }, 'Nenhuma recuperação registrada.')),
+    blocoMaterialEConfusoes(app, d, tema),
     (tema.historico || []).length ? h('div', { class: 'pilha-curta' },
       h('h3', null, 'Histórico de estados'),
       h('ul', { class: 'pequeno', style: { margin: 0, 'padding-left': '18px' } }, [...tema.historico].reverse().slice(0, 8).map((x) =>

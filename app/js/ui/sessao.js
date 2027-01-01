@@ -20,7 +20,7 @@ function cartaoCronometro(app, d) {
   const rodando = c.estado === 'rodando';
   const finalizando = c.estado === 'finalizando';
   const rotuloEstado = rodando ? 'Em andamento' : (finalizando ? 'Aguardando registro' : 'Pausado');
-  const material = h('input', { type: 'text', id: 'cron-material', value: c.material || '', placeholder: 'Livro, aula, PDF…',
+  const material = h('input', { type: 'text', id: 'cron-material', value: c.material || '', placeholder: 'Livro, aula, PDF…', list: 'lista-materiais',
     onchange: (e) => atualizarCronometro(app, { material: e.target.value.trim() }) });
   const notas = h('textarea', { id: 'cron-notas', rows: 2, onchange: (e) => atualizarCronometro(app, { notas: e.target.value }) }, c.notas || '');
   return h('section', { class: 'cartao pilha' },
@@ -53,7 +53,7 @@ function cartaoNova(app, d) {
     h('div', { class: 'pilha-curta' }, h('span', { class: 'rotulo' }, 'Temas'),
       etiquetasDeTemas(rascunho.temaIds, d, (id) => { rascunho.temaIds = rascunho.temaIds.filter((x) => x !== id); app.redesenhar(); }),
       h('div', null, h('button', { class: 'botao pequeno', type: 'button', onclick: async () => { const r = await escolherTemas(app, rascunho.temaIds); if (r) { rascunho.temaIds = r; app.redesenhar(); } } }, 'Escolher temas'))),
-    campo('Material', h('input', { type: 'text', id: 'nova-material', value: rascunho.material, placeholder: 'Livro, aula, PDF…', oninput: (e) => { rascunho.material = e.target.value; } })),
+    campo('Material', h('input', { type: 'text', id: 'nova-material', value: rascunho.material, placeholder: 'Livro, aula, PDF…', list: 'lista-materiais', oninput: (e) => { rascunho.material = e.target.value; } })),
     h('div', { class: 'fila' },
       h('button', { class: 'botao grande primario', type: 'button', onclick: async () => {
         await iniciarCronometro(app, { tipo: rascunho.tipo, temaIds: rascunho.temaIds, material: rascunho.material.trim() });

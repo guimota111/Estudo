@@ -12,7 +12,7 @@ import { abrirTreino } from './questoes.js';
 export function render(app) {
   const d = dados(app);
   const erros = questoesParaRefazer(d.questoes, d.hoje);
-  const plano = montarPlanoDoDia({ hoje: d.hoje, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitos: d.feitoHoje, agenda: d.agenda, erros });
+  const plano = montarPlanoDoDia({ hoje: d.hoje, temas: d.temas, disciplinas: d.disciplinas, cfg: d.cfg, minutosFeitos: d.feitoHoje, agenda: d.agenda, erros, confusoes: d.confusoes });
   const comQuestoes = new Set(d.questoes.filter(treinavel).flatMap((q) => q.temas || []));
   const prova = textoDaProva(d);
   const prop = proporcaoRecuperacao(d.sessoes, d.hoje, d.cfg);

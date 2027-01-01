@@ -61,6 +61,32 @@ async function abrir({ largura, altura, tema, dados, escala = 1 }) {
     // IA simulada para o teste: separa itens "N texto", classifica no primeiro tema e explica com texto fixo.
     window.__IA_DE_TESTE__ = async (prompt) => {
       window.__CHAMADAS_IA__ = (window.__CHAMADAS_IA__ || 0) + 1;
+      const trechoDoPedido = () => { const m = /<<<TRECHO id=(\S+)\n([\s\S]*?)\nTRECHO>>>/.exec(prompt); return { id: m[1], texto: m[2] }; };
+      const palavras = (t, de, n) => t.split(/\s+/).slice(de, de + n).join(' ');
+      if (prompt.includes('RESPOSTA_DO_ESTUDANTE')) {
+        const t = trechoDoPedido();
+        return { text: JSON.stringify({ acertos: ['Ponto certo de teste.'], lacunas: [{ ponto: 'Lacuna de teste.', citacao: palavras(t.texto, 0, 10) }, { ponto: 'Lacuna sem base.', citacao: 'citação inventada pela IA simulada, fora do material' }], erros: [], material_insuficiente: false }), truncated: false };
+      }
+      if (prompt.includes('contestou o gabarito')) return { text: 'Parecer: {"veredito":"material_nao_resolve","justificativa":"O trecho não permite decidir (teste).","citacao":""}', truncated: false };
+      if (prompt.includes('Você não conhece o gabarito')) {
+        const n = [...prompt.matchAll(/^#(\d+) \(/gm)].length;
+        return { text: JSON.stringify(Array.from({ length: n }, (_, i) => ({ indice: i + 1, resposta: 'C', resolvivel: true }))), truncated: false };
+      }
+      if (prompt.includes('<<<TRECHOS')) {
+        const id = prompt.split('<<<TEMAS')[1].trim().split(' | ')[0];
+        const n = [...prompt.split('<<<TRECHOS')[1].matchAll(/^#(\d+):/gm)].length;
+        return { text: JSON.stringify(Array.from({ length: n }, (_, i) => ({ indice: i + 1, temas: [id] }))), truncated: false };
+      }
+      if (prompt.includes('<<<TRECHO id=') && prompt.includes('Escreva ')) {
+        const t = trechoDoPedido();
+        const base = { formato: 'certo_errado', alternativas: [], explicacao: 'Explicação de teste escrita pela IA simulada.', trechoId: t.id };
+        return { text: JSON.stringify([
+          { ...base, enunciado: 'Item gerado de teste número um, com citação literal.', gabarito: 'C', citacao: palavras(t.texto, 0, 9) },
+          { ...base, enunciado: 'Item gerado de teste número dois, que a verificação vai contrariar.', gabarito: 'E', citacao: palavras(t.texto, 3, 9) },
+          { ...base, enunciado: 'Item gerado de teste número três, com citação que não existe.', gabarito: 'C', citacao: 'esta frase não aparece em nenhum lugar do material enviado' },
+          { ...base, enunciado: 'Item gerado de teste número quatro, que sempre traz uma pista.', gabarito: 'C', citacao: palavras(t.texto, 1, 9) },
+        ]) + '\nEspero ter ajudado.', truncated: false };
+      }
       if (prompt.includes('<<<PROVA')) {
         const corpo = prompt.split('<<<PROVA')[1].split('PROVA>>>')[0];
         const itens = [...corpo.matchAll(/^(\d{1,3}) (.+)$/gm)].map((m) => ({ numero: Number(m[1]), formato: 'certo_errado', textoBase: '', enunciado: m[2], alternativas: [], gabarito: 'C' }));
@@ -289,6 +315,105 @@ const dadosT = dadosDeTeste();
   await ir(p, 'hoje');
   afirmar(await p.getByText('Questões para refazer').count() === 0, 'questão errada hoje só volta ao plano quando o cartão vencer');
   afirmar((await p.evaluate(() => window.__CHAMADAS_IA__)) === 3, 'a IA só foi chamada nos três cliques (separar, temas, explicação)');
+  await p.context().close();
+}
+
+// 7. Fase 3: biblioteca (envio em lote, duplicado, recusas), leitura, temas, geração com validação, rascunhos, contestar, autoexplicação.
+{
+  const p = await abrir({ largura: 1280, altura: 900, tema: 'light', dados: dadosT });
+  await ir(p, 'biblioteca');
+  afirmar(await p.getByText('Nenhum material enviado').count() === 1, 'biblioteca vazia mostra estado vazio');
+  // Material fictício de teste.
+  const md = Buffer.from('# Substâncias de teste\nNo exemplo fictício deste teste, a substância azul evapora a quarenta graus e a substância verde só evapora a noventa graus, como se lê aqui.\n\n## Armazenamento\nA substância azul é guardada em frasco fechado e a substância verde é guardada em frasco aberto, segundo este material de teste.\n\n## Transporte\nAs duas substâncias de teste são transportadas em caixas separadas e identificadas por cor, de acordo com este exemplo.');
+  const arquivos = [
+    { name: 'material-de-teste.md', mimeType: 'text/markdown', buffer: md },
+    { name: 'copia-do-mesmo.md', mimeType: 'text/markdown', buffer: md },
+    { name: 'planilha.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('x') },
+    { name: 'grande-demais.txt', mimeType: 'text/plain', buffer: Buffer.alloc(33 * 1024 * 1024, 97) },
+  ];
+  const pdf = process.env.PDF_DE_TESTE;
+  if (pdf && existsSync(pdf)) arquivos.push({ name: 'edital-2014.pdf', mimeType: 'application/pdf', buffer: readFileSync(pdf) });
+  await p.locator('#bib-arquivos').setInputFiles(arquivos);
+  await p.waitForFunction(() => !document.querySelector('.pilula')?.closest('section')?.textContent.includes('na fila') && !/Enviando/.test(document.body.textContent) && document.querySelectorAll('.cartao .lista .pilula').length >= 4, null, { timeout: 90000 });
+  const estados = await p.evaluate(() => [...document.querySelectorAll('section.cartao')].find((x) => x.textContent.includes('Envios')).textContent);
+  afirmar(/pronto/.test(estados) && /duplicado/.test(estados), 'envio em lote: material aceito e cópia detectada pelo hash');
+  afirmar(/limite é 32 MB\. Divida por capítulo/.test(estados) && /Formato não aceito/.test(estados), 'arquivo acima de 32 MB e formato errado recusados com explicação');
+  const nMateriais = await p.evaluate(() => window.__app.store.materiais().length);
+  afirmar(nMateriais === (arquivos.length === 5 ? 2 : 1), `biblioteca com ${nMateriais} material(is); PDF ${arquivos.length === 5 ? 'lido por página' : 'não testado'}`);
+  await foto(p, 'pc-biblioteca');
+
+  // Busca no texto e leitura
+  await p.locator('#bib-consulta').fill('frasco fechado');
+  await p.getByRole('button', { name: 'Buscar no texto' }).click();
+  await p.locator('.resultado-busca').first().waitFor();
+  afirmar(/Armazenamento/.test(await p.locator('.resultado-busca').first().textContent()), 'busca no texto encontra o trecho certo');
+  await p.locator('.resultado-busca').first().click();
+  await p.locator('.leitor').waitFor();
+  afirmar(await p.locator('.lista-trechos li').count() === 3, 'leitor: Markdown dividido em 3 trechos pelos títulos');
+  await p.getByRole('button', { name: /Sugerir temas com a IA/ }).click();
+  await p.getByRole('button', { name: /Confirmar as 3 sugestões/ }).waitFor();
+  afirmar(await p.evaluate(() => Object.keys(window.__app.store.materiais().find((m) => m.formato === 'md').temasPorTrecho).length) === 0, 'temas sugeridos pela IA ficam pendentes até a confirmação');
+  await p.getByRole('button', { name: /Confirmar as 3 sugestões/ }).click();
+  await p.locator('dialog .primario').click();
+  await p.waitForFunction(() => Object.keys(window.__app.store.materiais().find((m) => m.formato === 'md').temasPorTrecho).length === 3);
+  await p.locator('.lista-trechos input').nth(0).check();
+  await foto(p, 'pc-leitor', false);
+  await p.getByRole('link', { name: /Gerar questões \(1 trecho\)/ }).click();
+
+  // Geração: 4 vêm da IA simulada; 1 tem citação inexistente e é descartada; 1 diverge na verificação.
+  await p.getByRole('button', { name: 'Gerar questões' }).click();
+  await p.getByRole('heading', { name: 'Última geração' }).waitFor();
+  const relatorio = await p.locator('section.cartao', { hasText: 'Última geração' }).textContent();
+  afirmar(/3 questões salvas como rascunho em 2 pedidos/.test(relatorio) && /1 \(a citação não existe no trecho\)/.test(relatorio), 'geração: 3 salvas, 1 descartada por citação inexistente, 2 pedidos');
+  afirmar(/1 marcada como suspeita/.test(relatorio), 'a segunda chamada divergiu em 1 e ela ficou suspeita');
+  const geradas = await p.evaluate(() => window.__app.store.questoes().filter((q) => q.origem === 'ia').map((q) => ({ s: q.situacao, b: q.banca, c: q.trechosFonte[0].citacao, t: q.temas.length, p: q.pistas })));
+  afirmar(geradas.every((q) => ['rascunho', 'suspeita'].includes(q.s) && q.b === '' && q.c && q.t === 1), 'toda questão de IA nasce rascunho, sem banca, com citação e com o tema do trecho');
+  afirmar(geradas.some((q) => q.p.some((x) => x.includes('sempre'))), 'pista ("sempre") detectada por código');
+  await foto(p, 'pc-gerar');
+  await p.getByRole('button', { name: 'Revisar os rascunhos' }).click();
+  await p.getByText('Rascunho 1 de 3').waitFor();
+  await p.locator('mark').waitFor();
+  await foto(p, 'pc-rascunho');
+  await p.keyboard.press('a');
+  await p.getByText('Rascunho 1 de 2').waitFor();
+  afirmar(true, 'atalho A aprova o rascunho');
+  afirmar(await p.getByText(/Suspeita: na segunda leitura/).count() === 1, 'rascunho suspeito explica a divergência');
+  await p.getByRole('button', { name: 'Contestar' }).click();
+  await p.locator('dialog .resultado strong', { hasText: 'O material não resolve a questão' }).waitFor();
+  afirmar(true, 'contestar: a IA pode admitir que o material não resolve');
+  await p.locator('dialog .dlg-pe .botao', { hasText: 'Fechar' }).click();
+  await p.locator('dialog').waitFor({ state: 'detached' });
+  await p.getByText(/Reavaliação anterior/).waitFor();
+  await p.keyboard.press('d');
+  await p.getByText('Rascunho 1 de 1').waitFor();
+  await p.getByRole('button', { name: 'Aprovar' }).click();
+  await p.getByText('Nenhum rascunho para revisar').waitFor();
+  const aprovadas = await p.evaluate(() => window.__app.store.questoes().filter((q) => q.origem === 'ia').map((q) => q.situacao));
+  afirmar(aprovadas.length === 2 && aprovadas.every((x) => x === 'aprovada'), 'duas aprovadas, a suspeita descartada; nada entra no treino sem aprovação');
+
+  // Autoexplicação e par "confundo"
+  const temaId = await p.evaluate(() => Object.values(window.__app.store.materiais().find((m) => m.formato === 'md').temasPorTrecho)[0][0]);
+  await p.evaluate((id) => { window.__app.autoexplicar(id); }, temaId);
+  await p.locator('#autoexplicacao').fill('A substância azul evapora antes da verde. Não lembro como cada uma é guardada nem transportada.');
+  await p.getByRole('button', { name: /Comparar com o material/ }).click();
+  await p.getByText('Lacunas (2)').waitFor();
+  afirmar(await p.locator('dialog .pilula', { hasText: 'citação não encontrada no material' }).count() === 1, 'autoexplicação: lacuna com citação inventada vem marcada');
+  await foto(p, 'pc-autoexplicacao', false);
+  await p.getByRole('button', { name: 'Guardar no tema' }).click();
+  await p.waitForFunction((id) => (window.__app.store.temas().find((t) => t.id === id).explicacoes || []).length === 1, temaId);
+  await p.evaluate(async (id) => { const st = window.__app.store; const outro = st.temas().find((t) => t.id !== id && t.disciplinaId === st.temas().find((x) => x.id === id).disciplinaId && !st.temas().some((x) => x.paiId === t.id)); await st.salvarConfusoes([{ a: id, b: outro.id, criadoEm: new Date().toISOString() }]); }, temaId);
+  await ir(p, 'questoes');
+  await p.getByRole('button', { name: 'Gerar com IA' }).click();
+  afirmar(await p.locator('#ger-par').count() === 1, 'par "confundo" aparece como opção de geração');
+  const chamadas = await p.evaluate(() => window.__CHAMADAS_IA__);
+  afirmar(chamadas === 5, `a IA foi chamada 5 vezes, todas por clique (temas, gerar, verificar, contestar, autoexplicação): ${chamadas}`);
+  const backup = await p.evaluate(async () => { const { exportarBackup } = await import('./js/data/repositorio.js'); const b = await exportarBackup(window.__app.store.adaptador); return { materiais: Object.keys(b.colecoes.materiais || {}).length, arquivos: b.arquivos.length, confusoes: b.colecoes.config.confusoes.pares.length }; });
+  afirmar(backup.materiais === nMateriais && backup.arquivos === nMateriais * 2 && backup.confusoes === 1, 'backup leva materiais, lista de arquivos e pares "confundo"');
+  await p.setViewportSize({ width: 390, height: 780 });
+  await ir(p, 'biblioteca');
+  await p.locator('.leitor').waitFor(); // o leitor continua aberto no material em que estava
+  afirmar(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), 'celular leitor: sem rolagem lateral');
+  await foto(p, 'cel-leitor');
   await p.context().close();
 }
 
